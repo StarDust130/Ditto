@@ -28,3 +28,5 @@ web-ext.config.ts
 # Playwright output
 test-results/
 playwright-report/
+
+.env
