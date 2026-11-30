@@ -8,5 +8,6 @@ export default defineConfig({
     name: 'Ditto',
     description: 'A lightweight, local-first assistant for forms and writing.',
     permissions: ['storage'],
+    host_permissions: ['http://*/*', 'https://*/*'],
   },
 });
