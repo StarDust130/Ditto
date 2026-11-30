@@ -10,7 +10,7 @@ Ditto is a browser extension for anyone who fills forms frequently. Save informa
 
 ## Core user journeys
 
-- **Setup:** Install from GitHub Releases, add saved information and enable site access. No Groq key required to start.
+- **Setup:** Install from GitHub Releases, allow browser site access at installation, and add saved information.
 - **Autofill:** Visit a permitted page → form detected → top-right card appears with match count → click Autofill → review result and Undo if needed.
 - **New information:** Open settings, add a label, value and optional aliases. New entries become available to other forms immediately.
 - **Writing:** Focus an eligible text area → click sparkle → choose Fix grammar, Improve writing or Hinglish → preview → Apply or Cancel.
@@ -29,7 +29,7 @@ Ditto is a browser extension for anyone who fills forms frequently. Save informa
 | P07 | Writing | Explicit Groq request; preview, apply/cancel, loading and error states. |
 | P08 | Hinglish | Produce natural English without inventing facts; test mixed Roman Hindi/English. |
 | P09 | Portability | Validated JSON import/export; exclude API key; confirm replacement/merge. |
-| P10 | Site controls | User controls site access and disables Ditto per site; no UI on blocked sites. |
+| P10 | Detection controls | The card appears automatically on supported pages. The user can pause detection globally or restrict browser site access. |
 | P11 | Distribution | Chromium ZIP from GitHub; documented manual install/update. |
 
 ## Scope boundaries
