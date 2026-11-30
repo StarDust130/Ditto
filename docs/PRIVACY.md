@@ -14,7 +14,7 @@ No cloud sync, analytics, telemetry, tracking or hidden background inference. Gr
 
 ## Permission design
 
-Ask for ordinary HTTP(S) site access only as needed. Explain that automatic form detection requires permission to inspect pages; give an all-sites opt-in for convenience plus per-site controls and revocation. Never inject on browser-internal pages; skip sensitive sites/fields and allow site blocking. `storage`, `scripting` and `activeTab` where needed; separate Groq host permission. Avoid broad unrelated APIs (history, cookies, clipboard read, webRequest).
+Ditto requests access to HTTP(S) pages at installation so it can find matching fields automatically. Detection runs in the top-level page and checks whether fields are empty locally. The background worker validates the document and browser access before returning matches or fill values. Pause detection in Preferences or restrict Ditto's site access in the browser.
 
 ## Security rules
 
@@ -26,6 +26,6 @@ Ask for ordinary HTTP(S) site access only as needed. Explain that automatic form
 
 ## Data control
 
-Users can edit/delete fields, clear all local data, disable writing and block individual sites. Export only profile fields in versioned JSON; plaintext exports contain personal data, so warn users and exclude keys. Validate imports with size/field limits and preview merge or replacement. Deleting locally does not delete values previously sent to a website or Groq.
+Users can edit or delete saved fields and export their profile as versioned JSON. Backups contain the saved fields in plain text and exclude extension settings and credentials kept separately. Import accepts files up to 10 MiB and 500 fields. It shows a count and asks for confirmation before merging or replacing the saved profile. Deleting locally cannot remove values a website already received.
 
 Reference: [Chrome extension privacy guidance](https://developer.chrome.com/docs/extensions/develop/security-privacy/user-privacy).
