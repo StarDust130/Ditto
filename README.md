@@ -14,22 +14,22 @@ A lightweight, local-first browser extension for effortless autofill and better 
 
 </div>
 
-> **Status:** Phase 02 is in review. You can manage saved information and appearance locally; autofill, writing assistance, and release browser support below remain planned.
+> **Status:** Autofill and profile backups are ready for Phase 06 review. Writing assistance is planned.
 
 ## ✨ Features
 
 - **Smart autofill** — detects forms and fills matching saved answers in one click.
 - **Your information, your rules** — save any field, including GitHub, education and reusable answers.
-- **Better writing** — fix grammar, improve English or turn Hinglish into natural English using Groq.
+- **Better writing (planned)** — fix grammar, improve English or turn Hinglish into natural English using Groq.
 - **Local-first** — no account, backend, cloud sync or tracking. Autofill works offline.
-- **You stay in control** — review writing suggestions, undo fills and submit forms yourself.
+- **You stay in control** — pause detection, undo fills and submit forms yourself.
 
 ## 🪄 How it works
 
 1. Add your details once in Ditto settings.
-2. Visit a permitted website. A small card appears at the top right when matching fields are found.
-3. Click **Autofill**. Ditto fills only empty, confidently matched fields.
-4. For a written answer, click the small sparkle icon near the text field and preview an improvement.
+2. Visit a web page with matching fields. When a matching field scrolls into view, Ditto shows a small card, usually at the top right. Allow website access when installing or reloading the extension.
+3. Click **Fill all** on the card or **Autofill** in the toolbar. If prompted, choose which form to fill. Ditto fills empty fields with confident matches.
+4. Choose **Undo** to clear unchanged values from the last fill. Pause the automatic card in Preferences.
 
 ## 📦 Installation
 
@@ -40,7 +40,7 @@ Once a release is available, open this repository's **Releases** page and downlo
 3. Enable **Developer mode** and select **Load unpacked**.
 4. Select the folder containing `manifest.json`. Pin Ditto and add your details.
 
-Autofill needs no API key. To use writing assistance, create your own [Groq API key](https://console.groq.com/keys), open Ditto settings, enable writing and enter the key.
+Autofill works entirely offline. Use **Profile backup** in options to export or restore a JSON backup.
 
 **Updates:** export your profile as a backup, extract the new build over the same folder (remove obsolete build files), then click Reload. Do not remove the extension unnecessarily.
 
