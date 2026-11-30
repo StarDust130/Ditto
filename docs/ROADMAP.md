@@ -1,0 +1,316 @@
+# ⚡ Ditto — Development Roadmap
+
+> Build small. Test real behaviour. Understand the code. Then move forward.
+
+The single source of truth for V1 phase order, acceptance tests and development progress. Read this with `README.md` and relevant files in `docs/` before implementing. Detailed architecture and release instructions belong in the existing docs, not duplicated here.
+
+## 📍 Current status
+
+- **Current phase:** 01 — Foundation & Design System
+- **Verified:** 0 / 8
+- **Target:** Desktop Chromium, distributed through GitHub Releases
+- **Baseline:** Existing WXT scaffold and documentation. No phase is verified yet.
+
+| Phase | Deliverable | Status |
+| :---: | --- | --- |
+| 01 | Foundation & Design System | ⏳ Next |
+| 02 | My Information & Storage | ⬜ Pending |
+| 03 | Smart Information Engine | ⬜ Pending |
+| 04 | Form Detection Engine | ⬜ Pending |
+| 05 | Autofill & Floating UI | ⬜ Pending |
+| 06 | Autofill Production Hardening | ⬜ Pending |
+| 07 | Groq AI Integration | ⬜ Pending |
+| 08 | Writing UI & Final Release | ⬜ Pending |
+
+⬜ Pending · ⏳ Next · 🚧 In progress · 🧪 Review/testing · ✅ Verified · 🚫 Blocked
+
+## 🎯 Non-negotiable constraints
+
+- One local profile per device. No accounts, backend, cloud sync, telemetry or analytics.
+- React for toolbar/options; vanilla TypeScript and CSS for small injected UI. Shadow DOM for style isolation, not security.
+- Compact, accessible UI. Auto/Light/Dark; in-page Auto follows the site when detectable, otherwise system preference. No remote fonts.
+- Deterministic autofill. Fill only eligible, empty, confidently matched fields after user action. Never submit, overwrite or guess. Keep profile values out of page UI and send only necessary values at fill time.
+- No passwords, OTPs, payment/credential fields, keylogging or hidden-field fills. Build safety into each feature, not just Phase 06.
+- Groq is optional, uses the user's own key, and receives only explicitly requested writing text plus editing instructions. Keep keys out of exports, content-script messages and logs.
+- No polling or unnecessary site injection. Keep dependencies small; add them only for a concrete need.
+- Desktop first. Firefox Android is a follow-up requiring signing and device testing. No claim of universal site support.
+
+## 🧪 Testing contract
+
+**U** = unit (Vitest) · **I** = integration (Vitest or real-browser Playwright as appropriate) · **E** = end-to-end (Playwright) · **M** = maintainer manual check.
+
+Each test below is a required acceptance scenario, initially **not run**. Implement automated tests for deterministic logic and critical workflows; combine related cases into parameterized tests. Manual checks cover visual quality, real-site compatibility and things that cannot reasonably be automated. Do not duplicate every manual test in code. Reuse fixtures and tests in later phases rather than writing the same test twice.
+
+Use synthetic data, local HTML/React fixtures, a separate browser profile and mocked AI responses. Never submit real applications or put real personal information/API keys into test files. For extension E2E tests, use a supported Chromium persistent context with the actual unpacked extension; a mocked extension API is not proof that browser integration works. If the environment cannot run a browser, record the blocker and provide reproducible manual steps. A skipped, mocked-only or unexecuted check is not a verified end-to-end result.
+
+## 🧩 Milestone A — Smart Autofill
+
+### 01 — Foundation & Design System
+
+**Build**
+
+- [ ] Reuse WXT scaffold; configure metadata, Tailwind, type checking, lint and Vitest scripts.
+- [ ] Remove starter branding, logging and unnecessary content-script injection.
+- [ ] Compact toolbar (~280px), working options navigation, My Information empty state and appearance preferences.
+- [ ] Minimal CSS tokens, accessible controls and Auto/Light/Dark preferences for extension pages.
+- [ ] Align existing docs with agreed architecture and this phase order. Do not implement profile CRUD or autofill yet.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 01-01 | M | Build; load actual output in Brave/Chrome | Extension loads; correct name/icon; no load errors. |
+| 01-02 | E/M | Click toolbar icon, then My Information | Popup opens; real options page opens; no fake data/actions. |
+| 01-03 | I/E | Choose Light/Dark; close and reopen popup/options; reload extension | Explicit choice persists and both pages agree. |
+| 01-04 | M/E | Auto mode; change system/browser emulated colour preference | UI updates to appropriate theme without reload. |
+| 01-05 | M | Tab through controls, activate with keyboard, zoom UI | Visible focus, readable text, no inaccessible actions or clipped content. |
+| 01-06 | M | Visit ordinary site; inspect page, worker console and manifest | No starter injection/logging, unexpected errors, broad host permissions or extension-originated external requests. |
+
+**Manual sign-off:** Load `.output/chrome-mv3/` (or actual generated path), open popup/options, switch themes, inspect manifest and console. No fake autofill button that appears functional.
+
+**Exit gate:** Working extension shell, usable themes and navigation, all applicable checks green. No profile CRUD, detector, autofill or AI.
+
+### 02 — My Information & Storage
+
+**Build**
+
+- [ ] Versioned Zod-validated local profile, stable field IDs and storage module.
+- [ ] Compact searchable list; add/edit/delete standard or arbitrary custom fields, multiline answers and optional aliases.
+- [ ] Empty, loading, validation and storage-error states. Avoid data loss on failed writes; protect storage access from page contexts where supported.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 02-01 | U/I/E | Add name, email, GitHub and multiline custom answer | Correct values saved and rendered; unique stable IDs. |
+| 02-02 | E | Edit a value and aliases; delete one field | Only intended field changes; deleted field stays deleted. |
+| 02-03 | U/E | Empty label/value, invalid typed email, duplicate/conflicting aliases | Clear validation or explicit conflict handling; existing data preserved. |
+| 02-04 | E | Search using mixed-case label; clear search | Matching rows displayed; full list restored. |
+| 02-05 | E/M | Close/reopen options, reload extension, restart browser | Saved values and preferences persist. |
+| 02-06 | I | Malformed stored record or unsupported schema version | Safe error/recovery path; no silent destructive reset. |
+| 02-07 | I | Simulate failed storage write | Honest error, no false success, prior persisted data preserved. |
+| 02-08 | M/I | Inspect logs and storage boundaries | No PII logging; no network sync; storage is extension-local. |
+
+**Manual sign-off:** Save 5–10 synthetic fields, edit/search/delete, restart the browser, verify results. Test a long answer and keyboard operation in both themes.
+
+**Exit gate:** Reliable local CRUD and persistence. No form scanning or AI.
+
+### 03 — Smart Information Engine
+
+**Build**
+
+- [ ] Pure TypeScript normalization, canonical field keys and alias lookup.
+- [ ] Suggested derived values (name parts, GitHub username, etc. only where implemented); user confirmation/override for uncertain derivations. Never assume all names have two parts.
+- [ ] Prioritize compatible autocomplete tokens, exact labels and explicit aliases; reject conflicting context and types. Fuzzy search only if evidence justifies it; uncertain candidates never auto-fill.
+- [ ] Expose typed matching results and reasons without DOM or network dependency.
+
+**Acceptance tests** (fixtures: full name `Chandrashekhar Yadav`, confirmed given name `Chandrashekhar`, family name `Yadav`, personal email, phone and GitHub URL)
+
+| ID | Type | Input / scenario | Expected result |
+| --- | --- | --- | --- |
+| 03-01 | U | `Name`, `FULL NAME`, `full_name`, `fullName`, `Your Name` | Full name. |
+| 03-02 | U | `First Name`, `Given Name`, `fname`; `Surname`, `Family Name` | Confirmed given/family name respectively. |
+| 03-03 | U | Single-word or multi-part name; explicit user overrides | No invented surname; uncertain derivation requires review; override wins. |
+| 03-04 | U | `Mobile`, `Contact Number`, `Telephone`; `Email ID`, `E-mail` | Compatible phone/email respectively. |
+| 03-05 | U | `GitHub profile` vs `GitHub username`; saved custom alias | Correct URL vs username when derivable; alias resolves correct custom field. |
+| 03-06 | U | `Father's Name`, `Company Name`, `Emergency Contact Number`, `Referral Email` | Skip unless explicitly saved for that exact distinct purpose. |
+| 03-07 | U | Password/OTP/card fields disguised as text; hidden metadata if supplied | Reject; no match even with similar saved alias. |
+| 03-08 | U | Conflicting label/autocomplete/type, tied aliases, unrelated question | No auto-fill candidate. |
+| 03-09 | U | Missing data, blank labels, case/punctuation variations | No crash or invented data; supported variations resolve. |
+
+**Manual sign-off:** Review fixture results and explain normalization, alias lookup, canonical keys, derivation and ambiguity rules. A passing unit suite is the main gate; no browser UI needed yet.
+
+**Exit gate:** Correct results on curated unambiguous fixtures; zero known incorrect/sensitive matches in the suite. No AI, DOM or network dependency.
+
+### 04 — Form Detection Engine
+
+**Build**
+
+- [ ] Permission-aware injection on granted HTTP(S) pages only; no unrelated APIs. Detect eligible text inputs/textarea and safe form groups.
+- [ ] Extract labels, autocomplete tokens, ARIA references, names and placeholders. Add a tested Google Forms text-question adapter.
+- [ ] Observe relevant DOM changes with debouncing and cleanup; handle SPA changes without polling.
+- [ ] Keep element references local to the content script. Do not collect typed answers or modify the DOM's field values.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 04-01 | E | Basic HTML inputs with associated and wrapping labels | Correct metadata and eligible fields. |
+| 04-02 | E | ARIA labels, autocomplete, name/placeholder fallback; generated IDs | Correct meaningful signals; unknown labels not guessed. |
+| 04-03 | E | React fixture; inputs mounted later or replaced | New fields detected; stale references invalidated; no duplicates. |
+| 04-04 | E | Hidden, disabled, read-only, offscreen-but-scrollable and credential inputs | Hidden/ineligible/sensitive fields excluded; ordinary visible-rendered fields below fold remain detectable. |
+| 04-05 | E | Multiple forms and controls without native form wrapper | Distinct safe groups; ambiguous scope not merged silently. |
+| 04-06 | E | DOM mutations unrelated to forms, SPA navigation, disable/re-enable | Bounded relevant scans; cleanup and no duplicate observers. |
+| 04-07 | E/M | Google Forms text questions on a synthetic form | Question metadata correctly identified; unsupported widgets ignored. |
+| 04-08 | E/M | Denied permission, blocked site, unsupported frame/widget, page without forms | No unauthorized injection or false detection; no errors. |
+
+**Manual sign-off:** Use local HTML/React fixtures and a test Google Form. Inspect sanitized metadata via test/debug tooling, not raw personal values. Verify that detection alone never changes form inputs or submits anything.
+
+**Exit gate:** Reliable read-only detection and grouping on supported controls, with no unnecessary scanning or UI injection.
+
+### 05 — Autofill & Floating UI
+
+**Build**
+
+- [ ] Connect detector, background matcher and scoped fill requests; validate sender, permissions and message schemas now.
+- [ ] Minimal 220–260px Shadow DOM card with reliable match counts, dismiss/reopen, form selection when ambiguous, website-aware Auto theme and manual override.
+- [ ] Revalidate eligibility at click time; use native setters/events, verify results after render; report actual counts.
+- [ ] Safe undo; never overwrite existing values, truncate incompatible input or submit.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 05-01 | E | Open form with 4 matching empty fields and 1 unknown | One card shows 4 matches; no values filled until click. |
+| 05-02 | E | Click Fill all in HTML and React-controlled fixtures | Correct values and events; values survive rerender; accurate filled count. |
+| 05-03 | E/M | Fill supported Google Forms text questions | Correct values displayed and recognized by form; no submission. |
+| 05-04 | E | Existing answer, hidden/sensitive field, incompatible maxlength/type | Untouched; honest skip/result count. |
+| 05-05 | E | Two matching form groups | User chooses target; unrelated form untouched. |
+| 05-06 | E | Remove/replace field or change saved profile after matching | Revalidate or safely skip; no stale/wrong value write. |
+| 05-07 | E | Undo; manually edit a filled field before Undo | Restore unchanged Ditto-written fields only; user edit retained. |
+| 05-08 | E/M | Zero matches, dismiss card, reopen via popup, navigate | No empty/duplicate card; dismissal respected; reopen works. |
+| 05-09 | E/M | Light/dark sites, theme change, manual override, keyboard/Escape, narrow viewport | Legible isolated UI; correct fallback, no broken page styles or obstructed controls. |
+| 05-10 | E/M | Work offline; monitor network; send malformed/unauthorized message | Autofill still works; no external calls or unauthorized data access. |
+
+**Manual sign-off:** Save synthetic details, visit HTML/React/Google Forms fixtures, click Fill, inspect results, edit a field, Undo, dismiss/reopen. Repeat in light/dark mode and offline. Never submit real forms.
+
+**Exit gate:** Complete offline autofill journey; zero known wrong/sensitive fills in fixtures, no overwrites or submissions.
+
+### 06 — Autofill Production Hardening
+
+**Build**
+
+- [ ] Review permissions, storage access restrictions, sender validation, site blocking and revocation; fix any gaps.
+- [ ] Harden races, dynamic pages, lifecycle cleanup and regression suite.
+- [ ] Validated versioned profile JSON export/import, destructive-action confirmation and privacy warning.
+- [ ] Measure actual overhead, bundle sizes and supported desktop browser behaviour. Document evidence and limits.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 06-01 | E/I | Deny/revoke site access, block site, disable extension features | No further scanning/filling; card and observers cleaned up. |
+| 06-02 | I/E | Malformed or out-of-scope fill request; stale tab/frame/origin | Reject; no unrelated profile values returned. |
+| 06-03 | E | Rapid double click, route change, replaced inputs, stale response | No duplicate writes/UI; safe cancellation or skip. |
+| 06-04 | E | Export and reimport valid profile in fresh test profile | Equivalent data; no secrets; clear merge/replace confirmation. |
+| 06-05 | U/E | Invalid/oversized JSON, unsupported version, cancelled import | Reject safely; original data intact. |
+| 06-06 | M/E | No-form, normal form and large/dynamic fixtures; baseline vs enabled | Record scan/match duration and bundle sizes; no polling, runaway scans or observable typing lag. |
+| 06-07 | M/E | Repeated SPA navigation and disable/enable; inspect lifecycle | No accumulating observers/listeners or duplicated UI. |
+| 06-08 | M | Actual production build in Chrome, Brave, Edge as available | Record exact tested browser/version and results; do not claim untested support. |
+| 06-09 | E | Run all earlier automated tests | No regressions; sensitive-field suite still passes. |
+
+**Performance:** Use the same fixtures/hardware for comparisons. Initial scan + match target under 200 ms on a typical fixture (existing PRD target, not a guarantee); report measurement method, median and slow cases where useful. Record injected bundle size and verify it excludes React/AI code. No arbitrary coverage or bundle-size quota; investigate regressions and visible lag. Verify no continuous polling.
+
+**Manual sign-off:** Use Ditto on several representative supported forms with synthetic data, inspect permissions/network, test site blocking, backup/restore and DevTools performance. Review `docs/PRIVACY.md` against real behaviour.
+
+**Exit gate:** Autofill is independently usable, safe within documented scope and ready for desktop test release. Stop here until maintainer approves; no AI until this gate passes.
+
+## ✨ Milestone B — Writing Assistant & Release
+
+### 07 — Groq AI Integration
+
+**Build**
+
+- [ ] Optional BYOK settings; store key separately, mask and remove it; exclude it from exports and page messages. Disclose that explicit text is sent to Groq.
+- [ ] Background fetch for Fix grammar, Improve writing and Hinglish → English. Configurable supported chat model; bounded input/output; timeout and cancellation.
+- [ ] Validate responses and error states; no automatic calls/retries during typing, no factual additions. No in-page writing UI yet.
+- [ ] Curated synthetic English/Hinglish evaluation set and one explicit non-private real API check if key/network available.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 07-01 | I | No key, writing disabled, ordinary typing/autofill | No Groq request; autofill remains usable. |
+| 07-02 | I | Explicit editing action with mocked response | Correct endpoint/action; only selected text plus editing instructions; key in authorization header, not body/logs. |
+| 07-03 | U/I | Empty/oversized text, malformed response, unavailable model | Clear typed error; original text preserved. |
+| 07-04 | I | Mock 401/403, 429, network/5xx and timeout | Useful error; no silent retries; no hung request. |
+| 07-05 | I | Cancel in-flight request or receive late response | Cancel/ignore stale result; no accidental apply. |
+| 07-06 | I/M | Remove/rotate key; inspect export, messages and logs | Key absent from export/page messages/logs; removed key cannot be used for a new request. |
+| 07-07 | M | Synthetic English/Hinglish evaluation: spelling, grammar, naturalness, names/numbers, adversarial instructions | Meaning/facts preserved; no invented claims; outputs reviewed by human. |
+| 07-08 | M | One real explicit Groq request using non-private text | Record model, outcome and latency; never record key. If not available, mark real integration pending. |
+| 07-09 | E | Run autofill regression tests with writing disabled/failed | Autofill unaffected. |
+
+**Manual sign-off:** Add personal test key locally (never share in prompt/repo), try all three actions through test harness or extension-owned controls, test invalid key and remove it. Mock tests validate contracts, not real language quality.
+
+**Exit gate:** Tested request lifecycle, safe data boundaries, acceptable human-reviewed editing quality and independent autofill. Real API check required before claiming working live Groq integration.
+
+### 08 — Writing UI & Final Release
+
+**Build**
+
+- [ ] Small inline icon on eligible focused text fields only; preview, Apply/Cancel, loading/error and stale-text protection. Maintain focus and avoid host form submission.
+- [ ] Integrate without interfering with autofill; verify accessibility and performance.
+- [ ] GitHub Actions checks and tag-triggered packaging, with release publication requiring maintainer approval or a deliberate maintainer release action. ZIP, checksum, version and release notes.
+- [ ] Test actual release installation/update, update README and limitations; no automatic publish from coding agent.
+
+**Acceptance tests**
+
+| ID | Type | Scenario | Expected result |
+| --- | --- | --- | --- |
+| 08-01 | E/M | Focus eligible long-form answer, then name/email/password/OTP | Icon only on eligible writing field; no unnecessary requests. |
+| 08-02 | E | Choose editing action, mocked response, Cancel | Preview displayed; original text untouched. |
+| 08-03 | E/M | Apply accepted suggestion in HTML and React fixture | Correct text/events; focus usable; no submission. |
+| 08-04 | E | Edit/replace original field while request pending | Stale result cannot overwrite new user text. |
+| 08-05 | E/M | Timeout/rate limit/error, dark/light theme, scroll/resize/keyboard | Useful recoverable UI; no clipping, broken focus or lingering icon. |
+| 08-06 | E | Fill profile then edit an answer; undo fill after user edits | Features coexist; undo protects later user changes. |
+| 08-07 | M/I | Inspect release ZIP and checksum; version matches tag | Manifest at extracted root, correct metadata, no secrets/test data/dev files. |
+| 08-08 | M | Fresh browser profile: install ZIP; update in place following README | App loads, profile retained on supported update path; backup/import path works. |
+| 08-09 | E/M | Run full regression suite and inspect CI results; release candidate smoke test | All mandatory checks verified; any unsupported environment disclosed; no premature publishing. |
+
+**Manual sign-off:** Install the exact candidate ZIP, run autofill and writing flows, verify error handling and actual update path. Confirm release assets and README match tested capabilities.
+
+**Exit gate:** Verified Chromium V1 candidate, ready for explicit maintainer approval and GitHub Releases. Firefox Android remains follow-up.
+
+## 🔁 Coding-agent workflow
+
+1. Read `README.md`, `ROADMAP.md`, relevant `docs/` and existing code/diff. Surface conflicting requirements; don't silently change scope.
+2. Explain a short implementation plan and key trade-offs. Identify applicable acceptance IDs and any missing fixtures.
+3. Implement only the current phase, including its safety requirements. Add focused tests alongside code. Prefer simple code; ask before significant dependencies or architecture changes.
+4. Execute applicable checks and earlier regression tests. Fix failures or record blockers. Report exact commands, outcomes and unrun tests; never weaken assertions merely to pass.
+5. Set status to 🧪 Review/testing when implementation is ready for human review. Update this file with real evidence and limitations. Only mark ✅ after required acceptance checks and maintainer approval.
+6. Stop. Do not commit, push, publish or start the next phase automatically.
+
+## ✅ Quality gate for every phase
+
+Run configured equivalents, with Phase 01 establishing missing scripts (reuse `compile` or add a consistent `typecheck` alias):
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+# Once extension E2E tests exist:
+pnpm test:e2e
+```
+
+- [ ] Applicable automated checks actually executed and passed; earlier tests still pass.
+- [ ] Required manual checks passed by maintainer; no mandatory tests left unverified.
+- [ ] Review `git diff`: no unrelated changes, secrets, personal fixtures or unnecessary dependencies.
+- [ ] Documentation matches actual behaviour and limitations.
+- [ ] Maintainer can explain key code paths, decisions and one failure case.
+- [ ] Maintainer approves the phase; update status, then commit.
+
+A failed mandatory check blocks phase completion. A genuinely inapplicable check can be marked N/A with a reason (e.g. no E2E suite before it is established). Environment limitations are recorded as pending or blocked, not N/A. If scope must change, agree on the new acceptance criteria explicitly first.
+
+## 📝 Phase history
+
+Keep one concise entry per phase. Record failed and unrun checks, not just successes. Reference relevant acceptance IDs; no need to reproduce full logs or duplicate test tables.
+
+```text
+Phase:
+Status:
+Implemented / key files:
+Automated commands and actual outcomes:
+Acceptance IDs passed / failed / pending / N/A (reason):
+Manual checks and browser/version:
+Known limitations / blockers:
+What I learned:
+Maintainer approval:
+Commit SHA (after maintainer commits):
+```
+
+_No phases verified yet._
+
+---
+
+**Correctness → security → performance → simplicity → visual polish.**

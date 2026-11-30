@@ -11,5 +11,6 @@ Read in order:
 5. [Writing assistant](WRITING_ASSISTANT.md) — Groq integration.
 6. [Privacy](PRIVACY.md) — boundaries and permissions.
 7. [Implementation](IMPLEMENTATION.md) — sequence, tests and release.
+8. [ROADMAP.md](ROADMAP.md) — What is completed, and what comes next?
 
 These are implementation specifications, not measured performance or completed feature claims. Prefer the smallest implementation that passes the acceptance tests. Keep the root README in sync with verified release capabilities.
