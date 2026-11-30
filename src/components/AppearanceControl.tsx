@@ -1,3 +1,4 @@
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { APPEARANCE_KEY, parseAppearance, readAppearance, writeAppearance, type Appearance } from '../platform/appearance';
 
@@ -44,10 +45,11 @@ export function AppearanceControl() {
   }
 
   return <div className="appearance">
-    <div><label htmlFor="appearance">Appearance</label><p>Choose how Ditto looks on this device.</p></div>
-    <select id="appearance" value={appearance} disabled={!ready} onChange={event => void changeAppearance(event.target.value as Appearance)}>
-      <option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option>
-    </select>
+    <div><span className="appearance-label" id="appearance-label">Appearance</span><p>Make yourself at home.</p></div>
+    <div className="theme-switch" role="group" aria-labelledby="appearance-label">
+      {([{ value: 'auto', title: 'Auto', Icon: Monitor }, { value: 'light', title: 'Light', Icon: Sun }, { value: 'dark', title: 'Dark', Icon: Moon }] as const).map(({ value, title, Icon }) =>
+        <button key={value} type="button" disabled={!ready} aria-pressed={appearance === value} onClick={() => void changeAppearance(value)}><Icon size={15} aria-hidden="true" />{title}</button>)}
+    </div>
     {error && <p className="error" role="alert">{error}</p>}
   </div>;
 }
