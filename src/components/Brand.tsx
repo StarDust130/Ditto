@@ -1,4 +1,3 @@
-import { Zap } from 'lucide-react';
 export function Brand() {
-  return <div className="brand"><span className="brand-icon"><Zap size={18} aria-hidden="true" /></span>Ditto</div>;
+  return <div className="brand"><img src="/icon/128.png" width="32" height="32" alt="" />Ditto</div>;
 }
