@@ -2,6 +2,8 @@
 
 ## Build order
 
+The phase order and acceptance gates in [ROADMAP.md](ROADMAP.md) take precedence over this high-level milestone overview.
+
 | Milestone | Deliverable / exit condition |
 |---|---|
 | 1. Foundation | WXT project, settings CRUD, typed storage, validation; data survives restart. |
