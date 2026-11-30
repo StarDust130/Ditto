@@ -18,19 +18,7 @@ Top-right, approximately 300px wide on desktop, with 16px inset. Non-modal and d
 
 ## 2. Toolbar popup
 
-```text
-┌───────────────────────────────┐
-│ ⚡ Ditto         [Enabled ●] │
-│ This site: Allowed            │
-│ [ Autofill / Show form card ] │
-│                               │
-│ Saved information          →  │
-│ Writing assistant          →  │
-│ Settings                  →  │
-└───────────────────────────────┘
-```
-
-One quick action and simple navigation. Disabled/no-access/no-match states explain next steps. Do not reveal saved personal values in the toolbar by default.
+Compact 280px surface with the supplied Ditto icon, a short introduction and one My Information action opening settings. No appearance control in the popup; it always follows system preference. Theme overrides live in options Preferences, using Auto/Light/Dark buttons with icons and a visible selected state. Do not reveal saved personal values in the toolbar.
 
 ## 3. Settings page
 
