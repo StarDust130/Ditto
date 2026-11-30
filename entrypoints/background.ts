@@ -1,1 +1,30 @@
-export default defineBackground(() => {});
+import { z } from 'zod';
+import { fieldInputSchema } from '../src/domain/profile/profile';
+import { readProfile, updateProfile, type ProfileAction } from '../src/platform/profile';
+
+const messageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('profile:read') }),
+  z.object({ type: z.literal('profile:save'), id: z.uuid().optional(), field: fieldInputSchema }),
+  z.object({ type: z.literal('profile:delete'), id: z.uuid() }),
+]);
+
+export default defineBackground(() => {
+  // Restrict local storage to extension pages and the worker where supported.
+  void browser.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => {});
+  let queue: Promise<unknown> = Promise.resolve();
+  browser.runtime.onMessage.addListener((message, sender) => {
+    if (sender.id !== browser.runtime.id || !sender.url?.startsWith(browser.runtime.getURL(''))) return;
+    const parsed = messageSchema.safeParse(message);
+    if (!parsed.success) return;
+    const request = parsed.data;
+    const operation = queue.then(async () => {
+      if (request.type === 'profile:read') return readProfile(browser.storage.local);
+      const action: ProfileAction = request.type === 'profile:save'
+        ? { type: 'save', id: request.id, field: request.field }
+        : { type: 'delete', id: request.id };
+      return updateProfile(browser.storage.local, action);
+    });
+    queue = operation.catch(() => {});
+    return operation.then(profile => ({ ok: true, profile }), error => ({ ok: false, error: error instanceof Error && !('issues' in error) ? error.message : 'Could not save your information. Check the fields and try again.' }));
+  });
+});
