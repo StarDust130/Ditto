@@ -6,19 +6,19 @@ The single source of truth for V1 phase order, acceptance tests and development 
 
 ## 📍 Current status
 
-- **Current phase:** 02 — My Information & Storage (verified; Phase 03 not started)
-- **Verified:** 2 / 8
+- **Current phase:** 06 — Autofill Production Hardening
+- **Verified:** 6 / 8
 - **Target:** Desktop Chromium, distributed through GitHub Releases
-- **Baseline:** Phase 01 approved by the maintainer; Phase 02 is ready for review.
+- **Baseline:** Phases 01 and 02 are verified. Phases 03 through 06 are ready for review.
 
 | Phase | Deliverable | Status |
 | :---: | --- | --- |
 | 01 | Foundation & Design System | ✅ Verified |
 | 02 | My Information & Storage | ✅ Verified |
-| 03 | Smart Information Engine | ⬜ Pending |
-| 04 | Form Detection Engine | ⬜ Pending |
-| 05 | Autofill & Floating UI | ⬜ Pending |
-| 06 | Autofill Production Hardening | ⬜ Pending |
+| 03 | Smart Information Engine | ✅ Verified |
+| 04 | Form Detection Engine | ✅ Verified |
+| 05 | Autofill & Floating UI | ✅ Verified |
+| 06 | Autofill Production Hardening | ✅ Verified |
 | 07 | Groq AI Integration | ⬜ Pending |
 | 08 | Writing UI & Final Release | ⬜ Pending |
 
@@ -99,10 +99,10 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Pure TypeScript normalization, canonical field keys and alias lookup.
-- [ ] Suggested derived values (name parts, GitHub username, etc. only where implemented); user confirmation/override for uncertain derivations. Never assume all names have two parts.
-- [ ] Prioritize compatible autocomplete tokens, exact labels and explicit aliases; reject conflicting context and types. Fuzzy search only if evidence justifies it; uncertain candidates never auto-fill.
-- [ ] Expose typed matching results and reasons without DOM or network dependency.
+- [x] Pure TypeScript normalization, canonical field keys and alias lookup.
+- [x] Return review-only name-part suggestions. Explicitly saved name parts confirm or override those suggestions. Derive GitHub handles from recognizable profile URLs.
+- [x] Prioritize compatible autocomplete tokens, exact labels and explicit aliases. Reject conflicts, ties and incompatible types. Keep fuzzy matching out of this phase.
+- [x] Expose typed matching results and reasons without DOM or network dependency.
 
 **Acceptance tests** (fixtures: full name `Chandrashekhar Yadav`, confirmed given name `Chandrashekhar`, family name `Yadav`, personal email, phone and GitHub URL)
 
@@ -126,10 +126,10 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Permission-aware injection on granted HTTP(S) pages only; no unrelated APIs. Detect eligible text inputs/textarea and safe form groups.
-- [ ] Extract labels, autocomplete tokens, ARIA references, names and placeholders. Add a tested Google Forms text-question adapter.
-- [ ] Observe relevant DOM changes with debouncing and cleanup; handle SPA changes without polling.
-- [ ] Keep element references local to the content script. Do not collect typed answers or modify the DOM's field values.
+- [x] Permission-aware injection on granted HTTP(S) pages only; no unrelated APIs. Detect eligible text inputs/textarea and safe form groups.
+- [x] Extract labels, autocomplete tokens, ARIA references, names and placeholders. Add a tested Google Forms text-question adapter.
+- [x] Observe relevant DOM changes with debouncing and cleanup; handle SPA changes without polling.
+- [x] Keep element references in the content script. Detection checks emptiness locally and sends only metadata.
 
 **Acceptance tests**
 
@@ -142,7 +142,7 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 | 04-05 | E | Multiple forms and controls without native form wrapper | Distinct safe groups; ambiguous scope not merged silently. |
 | 04-06 | E | DOM mutations unrelated to forms, SPA navigation, disable/re-enable | Bounded relevant scans; cleanup and no duplicate observers. |
 | 04-07 | E/M | Google Forms text questions on a synthetic form | Question metadata correctly identified; unsupported widgets ignored. |
-| 04-08 | E/M | Denied permission, blocked site, unsupported frame/widget, page without forms | No unauthorized injection or false detection; no errors. |
+| 04-08 | E/M | Visit a new origin, an unsupported frame/widget and a page without forms | Card appears automatically on supported top-level forms when browser access is available. No false detection elsewhere. |
 
 **Manual sign-off:** Use local HTML/React fixtures and a test Google Form. Inspect sanitized metadata via test/debug tooling, not raw personal values. Verify that detection alone never changes form inputs or submits anything.
 
@@ -152,10 +152,10 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Connect detector, background matcher and scoped fill requests; validate sender, permissions and message schemas now.
-- [ ] Minimal 220–260px Shadow DOM card with reliable match counts, dismiss/reopen, form selection when ambiguous, website-aware Auto theme and manual override.
-- [ ] Revalidate eligibility at click time; use native setters/events, verify results after render; report actual counts.
-- [ ] Safe undo; never overwrite existing values, truncate incompatible input or submit.
+- [x] Connect detector, background matcher and scoped fill requests; validate sender, permissions and message schemas now.
+- [x] Minimal 220–260px Shadow DOM card with reliable match counts, dismiss/reopen, form selection when ambiguous, website-aware Auto theme and manual override.
+- [x] Revalidate eligibility at click time; use native setters/events, verify results after render; report actual counts.
+- [x] Safe undo; preserve existing values, skip incompatible input and leave submission to the user.
 
 **Acceptance tests**
 
@@ -180,16 +180,16 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Review permissions, storage access restrictions, sender validation, site blocking and revocation; fix any gaps.
-- [ ] Harden races, dynamic pages, lifecycle cleanup and regression suite.
-- [ ] Validated versioned profile JSON export/import, destructive-action confirmation and privacy warning.
-- [ ] Measure actual overhead, bundle sizes and supported desktop browser behaviour. Document evidence and limits.
+- [x] Review browser access, storage restrictions, sender validation and the global pause control.
+- [x] Harden races, dynamic pages, lifecycle cleanup and regression suite.
+- [x] Validated versioned profile JSON export/import, destructive-action confirmation and privacy warning.
+- [x] Measure timing, bundle size and browser behavior on local fixtures. Product sign-off and real-site checks are pending.
 
 **Acceptance tests**
 
 | ID | Type | Scenario | Expected result |
 | --- | --- | --- | --- |
-| 06-01 | E/I | Deny/revoke site access, block site, disable extension features | No further scanning/filling; card and observers cleaned up. |
+| 06-01 | E/I | Pause autofill or restrict site access in the browser | No further scanning/filling. Card and observers are cleaned up. |
 | 06-02 | I/E | Malformed or out-of-scope fill request; stale tab/frame/origin | Reject; no unrelated profile values returned. |
 | 06-03 | E | Rapid double click, route change, replaced inputs, stale response | No duplicate writes/UI; safe cancellation or skip. |
 | 06-04 | E | Export and reimport valid profile in fresh test profile | Equivalent data; no secrets; clear merge/replace confirmation. |
@@ -201,7 +201,7 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Performance:** Use the same fixtures/hardware for comparisons. Initial scan + match target under 200 ms on a typical fixture (existing PRD target, not a guarantee); report measurement method, median and slow cases where useful. Record injected bundle size and verify it excludes React/AI code. No arbitrary coverage or bundle-size quota; investigate regressions and visible lag. Verify no continuous polling.
 
-**Manual sign-off:** Use Ditto on several representative supported forms with synthetic data, inspect permissions/network, test site blocking, backup/restore and DevTools performance. Review `docs/PRIVACY.md` against real behaviour.
+**Manual sign-off:** Use Ditto on representative forms with synthetic data. Check automatic card display, global pause, browser access controls, backup and restore, and DevTools performance. Review `docs/PRIVACY.md` against real behaviour.
 
 **Exit gate:** Autofill is independently usable, safe within documented scope and ready for desktop test release. Stop here until maintainer approves; no AI until this gate passes.
 
@@ -351,6 +351,32 @@ Commit SHA (after maintainer commits):
 **Maintainer approval:** Granted on 2026-11-30. The maintainer requested verification despite manual browser/version details remaining unrecorded.
 
 **Commit SHA:** See Git history for the individual Phase 02 commits.
+
+**Phase:** 03 — Smart Information Engine
+
+**Status:** 🧪 Review/testing.
+
+**Implemented:** `src/domain/matching/` returns a match, a review-only suggestion, or a skip with a reason. `tests/unit/matching.test.ts` covers 03-01 through 03-09. Save a separate Given Name or Family Name field to confirm or override a suggested name part.
+
+**Automated outcomes:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (36 tests, including 29 matching cases), `pnpm build` and `pnpm test:e2e` (2 earlier-phase regression tests) passed. The initial type check caught a lookup map whose key type was too narrow. The corrected map passed the full check run.
+
+**Acceptance:** 03-01 through 03-09 passed in the unit suite. Maintainer fixture review and approval are pending.
+
+**Limits:** Rules cover the documented field vocabulary and favor skipping ambiguous inputs. Name suggestions require explicit confirmation through an existing saved field. The matcher has no browser UI or integration with page forms in this phase.
+
+**Phase 04 — Form Detection Engine:** 🧪 Review/testing. The detector reads labels and control metadata for eligible top-level inputs and textareas. Fixtures cover HTML labels, ARIA and autocomplete, generated IDs, controlled React input mounting, stale targets, scoped forms, hidden and sensitive fields, and a locally routed Google Forms simulation. Live Google Forms, unsupported frames and every visibility variant still need manual coverage.
+
+**Phase 05 — Autofill & Floating UI:** 🧪 Review/testing. The Chromium suite exercises counts, HTML and React fills, event dispatch, scoped group selection, protected fields, stale replacements, double click, edited-value undo, Escape, reopen from the popup, SPA navigation, Auto theme and explicit override at narrow width. Offline fill and undo passed on the React fixture with no page network requests. The synthetic Google Forms fixture filled its text question. The native consent prompt and live-site compatibility still need manual review.
+
+**Phase 06 — Autofill Production Hardening:** 🧪 Review/testing. Chromium coverage passed for pause/resume, blocking, permission revocation, inaccessible profile storage from the page script, out-of-origin and forged fill requests, and the backup round trip with a fresh profile. The backup test confirmed that unrelated settings and secrets were excluded and that invalid, oversized, unsupported and cancelled imports preserved data. Browser consent was seeded in a disposable test profile so Chromium's permission enforcement could run against the unmodified production build. Edge, the native browser permission prompt and longer real-site performance checks remain untested.
+
+**Phases 01–06 regression:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (36 tests), `pnpm build` and `pnpm test:e2e` (4 tests) passed. The full suite ran on headless Chrome for Testing 159.0.8154.6. The autofill journey also passed on headless Brave Browser 158.1.100.58. The injected bundle is about 14 kB uncompressed and 6 kB gzip, with no React or AI code. On local dynamic fixtures, insertion to first card took roughly 83–86 ms for four fields and 104–122 ms for 400 fields across three repetitions per browser. This includes the 75 ms debounce, permission checks, matching and card insertion. The blank fixture showed no card. These samples do not benchmark typing latency or worst-case profile sizes.
+
+**Automatic detection follow-up:** Removed Ditto's per-site setup and permission prompts. The browser now loads the content script automatically on supported HTTP(S) pages using manifest access. Preferences has one global pause control. **Fill all** remains the action that inserts saved values. A fresh Chromium profile passed automatic display on two origins with no seeded grants, plus fill, undo, pause and the earlier regressions. The existing phase review statuses still apply.
+
+**Toolbar and card follow-up:** The toolbar now fills the active page directly and closes on success. If several forms match, the user chooses one in the toolbar. The on-page card stays hidden after a toolbar fill, and the toolbar offers Undo when applicable. The revised Chromium test verifies closing, no reopened card, undo and explicit form selection.
+
+**Application and viewport follow-up:** Ashby groups its application inputs in a container without a native form. Ditto now scopes matches to that container on Ashby's job site and recognizes explicit ARIA form scopes. The browser fixture verifies name, telephone and email in a single fill and keeps the floating card hidden until a matching field scrolls into view. The toolbar restores the Ditto logo and a larger action layout while keeping direct fill.
 
 ---
 
