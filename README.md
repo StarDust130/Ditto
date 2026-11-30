@@ -14,7 +14,7 @@ A lightweight, local-first browser extension for effortless autofill and better 
 
 </div>
 
-> **Status:** V1 specification. Features and browser support below are intended release targets, not claims of completed implementation.
+> **Status:** Phase 01 is in review. The extension currently provides an options shell and local appearance preferences; features and browser support below are intended release targets, not claims of completed implementation.
 
 ## ✨ Features
 
@@ -55,13 +55,14 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Once the documented scripts are configured:
+Quality checks (build before running the extension E2E suite):
 
 ```bash
 pnpm typecheck
+pnpm lint
 pnpm test
-pnpm test:e2e
 pnpm build
+pnpm test:e2e
 pnpm zip
 ```
 
