@@ -4,6 +4,8 @@ import ReactDOM from 'react-dom/client';
 import { Information } from '../../src/components/Information';
 import { AppearanceControl } from '../../src/components/AppearanceControl';
 import { Brand } from '../../src/components/Brand';
+import { AutofillSettings } from '../../src/components/AutofillSettings';
+import { ProfileBackup } from '../../src/components/ProfileBackup';
 import './style.css';
 
 function Options() {
@@ -14,7 +16,9 @@ function Options() {
     <section className="panel" aria-labelledby="preferences-title">
       <h2 id="preferences-title" className="preferences-heading"><SlidersHorizontal size={17} aria-hidden="true" />Preferences</h2>
       <div className="preference"><AppearanceControl /></div>
+      <AutofillSettings />
     </section>
+    <ProfileBackup />
   </main>;
 }
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><Options /></React.StrictMode>);
