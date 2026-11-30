@@ -11,7 +11,7 @@ One modular extension. No backend, database server, authentication, queues or ex
 | Extension / build | WXT + Manifest V3 (Chromium) + Vite |
 | UI | React, TypeScript, Tailwind CSS, Lucide |
 | Persistence | WXT storage / browser.storage.local |
-| Matching | Deterministic rules + Fuse.js candidate ranking |
+| Matching | Deterministic rules with exact aliases and canonical labels |
 | Validation | Zod |
 | AI | Groq REST API via background fetch |
 | Testing | Vitest + Playwright; real browser checks |
@@ -33,10 +33,10 @@ flowchart TD
     BG --> AI[Groq API]
 ```
 
-- **Content script:** Detect controls, identify form groups, mount isolated UI, fill and undo, track DOM changes. Read text values only when required for a requested action.
-- **Background:** Validate messages, check origin/permission, manage storage, match metadata and run Groq requests. No persistent in-memory state required; service workers can suspend.
-- **Settings:** Profile CRUD, aliases, import/export, site controls, Groq key/model, writing toggle.
-- **Toolbar:** Current site state, quick enable/disable, open settings, reopen card.
+- **Content script:** Detect controls, identify form groups, mount isolated UI, fill and undo, and track DOM changes. Check emptiness locally and retain undo data only for Ditto's last batch.
+- **Background:** Validate messages, check origin and permission, manage storage and match metadata. Keep short-lived fill offers in the worker. A worker restart expires existing offers, and reopening the card requests a fresh one.
+- **Settings:** Profile editing, aliases, import/export and a global autofill pause. Groq settings belong to the writing phase.
+- **Toolbar:** Fill or undo on the active page, choose among matching forms, and open settings. Preferences can pause detection globally.
 - **Matching engine:** No DOM or network dependencies. Unit-test in isolation.
 
 ## Directory layout
@@ -98,6 +98,6 @@ Use discriminated message schemas and request IDs. Ignore stale responses; no ar
 
 ## Platform choices
 
-Automatic in-page detection requires host access. Offer a one-time all-sites opt-in for ordinary HTTP(S) pages or site-by-site permission; use optional host permissions and register/inject scripts only where granted. Offer toolbar-triggered fill with `activeTab` where feasible. Groq host access is separate, enabled for writing. Use WXT browser abstraction and test Firefox-specific manifest/background behavior rather than assuming identical MV3 support.
+The manifest declares HTTP(S) host access and a top-frame content script so detection can start automatically when the browser allows it. The worker checks the global pause setting, host access and current document before returning matches or fill values. A fill offer is scoped to a document, URL, selected group and profile revision. Groq host access will be separate when writing assistance is implemented.
 
 Refs: [WXT](https://wxt.dev/) · [Chrome permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) · [Groq API](https://console.groq.com/docs/api-reference)
