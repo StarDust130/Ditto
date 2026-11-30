@@ -14,7 +14,7 @@ A lightweight, local-first browser extension for effortless autofill and better 
 
 </div>
 
-> **Status:** Phase 01 is in review. The extension currently provides an options shell and local appearance preferences; features and browser support below are intended release targets, not claims of completed implementation.
+> **Status:** Phase 02 is in review. You can manage saved information and appearance locally; autofill, writing assistance, and release browser support below remain planned.
 
 ## ✨ Features
 
