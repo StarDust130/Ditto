@@ -8,17 +8,17 @@ Quiet, minimal, fast. Ditto is a utility, not a dashboard-heavy SaaS. Use a neut
 
 ```text
 ┌───────────────────────────────┐
-│ ⚡ Ditto                    × │
-│ 5 matching fields found       │
-│ [       Autofill form       ] │
+│ Autofill                    × │
+│ 5 matching fields             │
+│ [          Fill all         ] │
 └───────────────────────────────┘
 ```
 
-Top-right, approximately 300px wide on desktop, with 16px inset. Non-modal and dismissible. Show only when at least one eligible confident empty-field match exists. If several form groups match, let the user choose; show counts for selected group. After filling show “4 filled · 1 skipped” and Undo. Suppress until reopened or the user navigates after dismissal. On narrow/mobile viewports, use a compact card positioned away from active fields and the keyboard. Never block normal website interaction.
+Typically top-right, 236px wide with a 12px inset. Show when a matching empty field enters the viewport. If several forms are in view, let the user choose and show the count for that form. Fill eligible matches in the selected form, including fields below the fold. After filling from the card, show the result and Undo near that form. Hide the result when the form leaves view. After a toolbar fill or dismissal, keep the card hidden until navigation.
 
 ## 2. Toolbar popup
 
-Compact 280px surface with the supplied Ditto icon, a short introduction and one My Information action opening settings. No appearance control in the popup; it always follows system preference. Theme overrides live in options Preferences, using Auto/Light/Dark buttons with icons and a visible selected state. Do not reveal saved personal values in the toolbar.
+Compact 252px toolbar with the Ditto logo and name, an Autofill button, and a My Information settings row. Autofill fills the active page directly and closes the toolbar on success. If several forms match, ask which one to fill inside the toolbar. Undo last fill appears when the active page has unchanged Ditto values. The toolbar follows the system appearance, while the on-page card also supports the override in Preferences.
 
 ## 3. Settings page
 
