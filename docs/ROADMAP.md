@@ -6,15 +6,15 @@ The single source of truth for V1 phase order, acceptance tests and development 
 
 ## 📍 Current status
 
-- **Current phase:** 01 — Foundation & Design System (verified; Phase 02 not started)
-- **Verified:** 1 / 8
+- **Current phase:** 02 — My Information & Storage (verified; Phase 03 not started)
+- **Verified:** 2 / 8
 - **Target:** Desktop Chromium, distributed through GitHub Releases
-- **Baseline:** Phase 01 approved by the maintainer; Phase 02 has not started.
+- **Baseline:** Phase 01 approved by the maintainer; Phase 02 is ready for review.
 
 | Phase | Deliverable | Status |
 | :---: | --- | --- |
 | 01 | Foundation & Design System | ✅ Verified |
-| 02 | My Information & Storage | ⬜ Pending |
+| 02 | My Information & Storage | ✅ Verified |
 | 03 | Smart Information Engine | ⬜ Pending |
 | 04 | Form Detection Engine | ⬜ Pending |
 | 05 | Autofill & Floating UI | ⬜ Pending |
@@ -74,9 +74,9 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Versioned Zod-validated local profile, stable field IDs and storage module.
-- [ ] Compact searchable list; add/edit/delete standard or arbitrary custom fields, multiline answers and optional aliases.
-- [ ] Empty, loading, validation and storage-error states. Avoid data loss on failed writes; protect storage access from page contexts where supported.
+- [x] Versioned Zod-validated local profile, stable field IDs and storage module.
+- [x] Compact searchable list; add/edit/delete standard or arbitrary custom fields, multiline answers and optional aliases.
+- [x] Empty, loading, validation and storage-error states. Avoid data loss on failed writes; protect storage access from page contexts where supported.
 
 **Acceptance tests**
 
@@ -328,6 +328,29 @@ Commit SHA (after maintainer commits):
 **Maintainer approval:** Granted on 2026-11-30. The maintainer requested verification despite the manual checks above remaining unreported.
 
 **Commit SHA:** See Git history for the individual Phase 01 commits.
+
+
+**Phase:** 02 — My Information & Storage
+
+**Status:** ✅ Verified by maintainer approval.
+
+**Implemented / key files:** Versioned Zod profile validation, stable IDs, local storage and serialized worker operations in `src/domain/profile/`, `src/platform/profile.ts` and `entrypoints/background.ts`; add/edit/delete, type selection, aliases, search and error states in `src/components/Information.tsx`. Restricts local storage to trusted contexts where the browser supports it. Warns against storing secrets.
+
+**Automated commands and actual outcomes:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (7 tests), `pnpm build`, and `pnpm test:e2e` (2 tests) passed. E2E used the unpacked extension in Chrome for Testing 159.0.8154.6 with a persistent profile. An initial typecheck failed on unchecked test array indexes; corrected and rerun successfully. An initial lint run flagged effect invocation; corrected and rerun successfully.
+
+**Acceptance IDs:** 02-01, 02-02, 02-03, 02-04 passed automated coverage; 02-05 partially passed (browser-context restart; manual extension reload and browser check pending); 02-06 and 02-07 passed storage integration tests with simulated malformed data and failed write; 02-08 code review confirms no profile logging or sync and best-effort trusted-context access restriction, with browser inspection pending. No IDs are waived.
+
+**Manual checks and browser/version:** Maintainer approved Phase 02 on 2026-11-30. Manual browser/version details were not recorded.
+
+**Known limitations / blockers:** Corrupt or unsupported records are preserved and editing is blocked, with retry available; recovery/export tools are later work. Storage access restriction depends on browser support. No autofill or matching is implemented. Real-browser reload, keyboard, long-answer and both-theme checks remain pending.
+
+**UI review follow-up:** Replaced the lightning brand with the supplied `public/icon/` asset across the UI; refreshed popup/options layout, field action icons and appearance buttons. Popup now always follows system preference; options retain the saved override. This supersedes the original Phase 01 expectation that both pages share the override. Typecheck, lint, 7 unit/integration tests, production build and 2 real-extension E2E tests passed after the redesign. Inspected rendered popup and options screenshots; maintainer visual approval remains pending.
+
+**What I learned:** Worker operations are serialized and reread the latest stored profile before each mutation. Validation rejects duplicate labels/aliases and invalid email values; a failed write does not replace the stored record or close the editor.
+
+**Maintainer approval:** Granted on 2026-11-30. The maintainer requested verification despite manual browser/version details remaining unrecorded.
+
+**Commit SHA:** See Git history for the individual Phase 02 commits.
 
 ---
 
