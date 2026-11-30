@@ -1,13 +1,11 @@
 @import '../../src/styles/base.css';
 body { width: 280px; min-width: 280px; }
-.popup { padding: 20px; }
-.intro { margin-top: 12px; font-size: 13px; }
-.navigation { width: 100%; margin-top: 20px; padding: 12px; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); cursor: pointer; }
-.navigation:hover { border-color: var(--accent); }
-.navigation > span:nth-child(2) { flex: 1; min-width: 0; }
+.popup { padding: 22px; }
+.popup h1 { font-size: 26px; line-height: 1.2; font-weight: 550; margin: 25px 0 22px; letter-spacing: -1px; }
+.navigation { width: 100%; padding: 12px; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.navigation:hover { background: var(--accent-soft); border-color: var(--accent); }
+.navigation > span { flex: 1; }
 .navigation strong, .navigation small { display: block; }
-.navigation small { color: var(--muted); font-size: 12px; }
-.nav-icon { color: var(--accent); }
-.popup-appearance { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-.popup-appearance .appearance { grid-template-columns: 1fr; gap: 8px; }
-.popup-appearance select { width: 100%; }
+.navigation strong { font-size: 13px; font-weight: 550; }
+.navigation small { color: var(--muted); font-size: 11px; margin-top: 2px; }
+.popup-note { display: flex; align-items: center; gap: 6px; font-size: 11px; margin-top: 18px; }
