@@ -69,3 +69,12 @@ header p { margin-top: 8px; font-size: 13px; }
 .empty h3 { font-size: 14px; font-weight: 550; }
 .empty p { font-size: 12px; }
 @media (max-width: 560px) { .settings { padding: 20px 16px; } .panel { padding: 18px; } .appearance { grid-template-columns: 1fr; } .field { flex-direction: row; flex-wrap: wrap; } .field-actions { margin-left: auto; } .topbar > span { font-size: 10px; } }
+.utility h2, .utility h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.utility p { margin: 6px 0; font-size: 12px; }
+.utility button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.utility button:hover { background: var(--accent-soft); }
+.utility button:disabled { opacity: .6; cursor: wait; }
+.backup-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.backup-actions input { display: block; max-width: 100%; font-size: 12px; }
+.utility fieldset { border: 1px solid var(--border); border-radius: 8px; margin-top: 16px; padding: 12px; }
+.utility fieldset label { display: block; padding: 4px 0; }
