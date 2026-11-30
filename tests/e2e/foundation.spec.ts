@@ -28,9 +28,9 @@ test('extension navigation and appearance persist across pages and restart', asy
     const reopened = await context.newPage();
     await reopened.goto(`chrome-extension://${id}/popup.html`);
     await reopened.emulateMedia({ colorScheme: 'dark' });
-    await expect(reopened.locator('body')).toHaveCSS('background-color', 'rgb(23, 24, 25)');
+    await expect(reopened.locator('body')).toHaveCSS('background-color', 'rgb(30, 32, 33)');
     await reopened.emulateMedia({ colorScheme: 'light' });
-    await expect(reopened.locator('body')).toHaveCSS('background-color', 'rgb(247, 247, 245)');
+    await expect(reopened.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await reopened.goto(`chrome-extension://${id}/options.html`);
     await expect(reopened.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await reopened.getByRole('button', { name: 'Auto', exact: true }).click();
