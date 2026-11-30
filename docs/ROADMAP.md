@@ -6,14 +6,14 @@ The single source of truth for V1 phase order, acceptance tests and development 
 
 ## 📍 Current status
 
-- **Current phase:** 01 — Foundation & Design System
-- **Verified:** 0 / 8
+- **Current phase:** 01 — Foundation & Design System (verified; Phase 02 not started)
+- **Verified:** 1 / 8
 - **Target:** Desktop Chromium, distributed through GitHub Releases
-- **Baseline:** Existing WXT scaffold and documentation. No phase is verified yet.
+- **Baseline:** Phase 01 approved by the maintainer; Phase 02 has not started.
 
 | Phase | Deliverable | Status |
 | :---: | --- | --- |
-| 01 | Foundation & Design System | ⏳ Next |
+| 01 | Foundation & Design System | ✅ Verified |
 | 02 | My Information & Storage | ⬜ Pending |
 | 03 | Smart Information Engine | ⬜ Pending |
 | 04 | Form Detection Engine | ⬜ Pending |
@@ -49,11 +49,11 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Reuse WXT scaffold; configure metadata, Tailwind, type checking, lint and Vitest scripts.
-- [ ] Remove starter branding, logging and unnecessary content-script injection.
-- [ ] Compact toolbar (~280px), working options navigation, My Information empty state and appearance preferences.
-- [ ] Minimal CSS tokens, accessible controls and Auto/Light/Dark preferences for extension pages.
-- [ ] Align existing docs with agreed architecture and this phase order. Do not implement profile CRUD or autofill yet.
+- [x] Reuse WXT scaffold; configure metadata, Tailwind, type checking, lint and Vitest scripts.
+- [x] Remove starter branding, logging and unnecessary content-script injection.
+- [x] Compact toolbar (~280px), working options navigation, My Information empty state and appearance preferences.
+- [x] Minimal CSS tokens, accessible controls and Auto/Light/Dark preferences for extension pages.
+- [x] Align existing docs with agreed architecture and this phase order. Do not implement profile CRUD or autofill yet.
 
 **Acceptance tests**
 
@@ -309,7 +309,25 @@ Maintainer approval:
 Commit SHA (after maintainer commits):
 ```
 
-_No phases verified yet._
+**Phase:** 01 — Foundation & Design System
+
+**Status:** ✅ Verified by maintainer approval.
+
+**Implemented / key files:** WXT metadata and storage-only manifest; popup and real options page; shared appearance control and local storage; CSS tokens, Tailwind configuration, lint and test tooling; removed starter content script and branding. See `entrypoints/`, `src/`, `tests/`, and `wxt.config.ts`.
+
+**Automated commands and actual outcomes:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (3 tests), `pnpm build`, and `pnpm test:e2e` (1 test) passed. Playwright used actual unpacked extension with Chrome for Testing 159.0.8154.6 in a headless persistent profile. Initial E2E run failed because the matching browser was missing; after installation it exposed WXT's embedded options default. Setting the options entrypoint to open in a tab fixed navigation and the final run passed. Vitest initially picked up the E2E file; restricting unit test discovery fixed the suite. Initial lint was missing a direct `@eslint/js` dependency; adding it fixed lint.
+
+**Acceptance IDs:** 01-02 partially passed (options navigation via popup page in Chromium; toolbar icon interaction pending); 01-03 partially passed (cross-page persistence and browser-context restart; explicit extension reload pending); 01-04 passed in emulated Chromium; 01-01, 01-05, 01-06 pending maintainer manual checks. Manifest inspection confirms only `storage` permission and no content scripts or host permissions; console and network inspection remain pending. No IDs are waived.
+
+**Manual checks and browser/version:** Pending maintainer testing in Chrome or Brave, including version.
+
+**Known limitations / blockers:** No profile editing, detection, autofill or writing features in this phase. Browser test opens the popup URL rather than clicking the browser toolbar icon. Visual/keyboard/zoom and actual browser reload require manual review.
+
+**What I learned:** Appearance is shared using local storage change events; Auto follows the system through CSS media queries. Failed storage reads/writes show an error; no preference is claimed saved after a failed write.
+
+**Maintainer approval:** Granted on 2026-11-30. The maintainer requested verification despite the manual checks above remaining unreported.
+
+**Commit SHA:** See Git history for the individual Phase 01 commits.
 
 ---
 
