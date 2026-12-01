@@ -1,7 +1,9 @@
-import { ArrowUpRight, ScanLine, Undo2, UserRound } from 'lucide-react';
+import { ArrowUpRight, Pencil, ScanLine, Undo2, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ToolbarFillResult } from '../../src/platform/autofill';
 import { Brand } from '../../src/components/Brand';
+
+type WritingStatus = { ok: true; showIcon: boolean; hasKey: boolean } | { ok: false };
 
 export default function App() {
   const [busy, setBusy] = useState(false);
@@ -9,11 +11,30 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [choice, setChoice] = useState<Extract<ToolbarFillResult, { status: 'choose' }>>();
   const [groupId, setGroupId] = useState('');
+  const [writing, setWriting] = useState<Extract<WritingStatus, { ok: true }>>();
+  const [savingWriting, setSavingWriting] = useState(false);
 
   useEffect(() => {
     void browser.runtime.sendMessage({ type: 'autofill:toolbar-status' })
       .then(result => setCanUndo(Boolean(result?.canUndo))).catch(() => {});
+    void browser.runtime.sendMessage({ type: 'writing:settings' })
+      .then((result: WritingStatus) => { if (result?.ok) setWriting(result); }).catch(() => {});
   }, []);
+
+  async function toggleIcon() {
+    if (!writing?.hasKey || savingWriting) return;
+    setSavingWriting(true);
+    setMessage('');
+    try {
+      const result: WritingStatus = await browser.runtime.sendMessage({ type: 'writing:toggle-icon', showIcon: !writing.showIcon });
+      if (!result?.ok) throw new Error();
+      setWriting(result);
+    } catch {
+      setMessage('Could not change the grammar icon setting.');
+    } finally {
+      setSavingWriting(false);
+    }
+  }
 
   async function fill() {
     if (busy || (choice && !groupId)) return;
@@ -72,6 +93,10 @@ export default function App() {
     </button>
     {canUndo && <button className="action" type="button" disabled={busy} onClick={() => void undo()}>
       <Undo2 size={16} aria-hidden="true" /><span>Undo last fill</span>
+    </button>}
+    {writing?.hasKey && <button className="action writing-toggle" type="button" role="switch"
+      aria-checked={writing.showIcon} disabled={savingWriting} onClick={() => void toggleIcon()}>
+      <Pencil size={15} aria-hidden="true" /><span>Grammar icon</span><i aria-hidden="true" className="switch-track" />
     </button>}
     <button className="action settings-link" type="button" onClick={() => void browser.runtime.openOptionsPage()}>
       <span className="settings-icon"><UserRound size={17} aria-hidden="true" /></span>
