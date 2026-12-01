@@ -1,5 +1,6 @@
+import { createRequestId, type ActivityCode } from '../src/features/writing/activity';
 import { fieldTheme } from '../src/features/page-theme';
-import { errors, validDraft, WRITING_PORT, type Revision } from '../src/features/writing/contract';
+import { validDraft, WRITING_PORT, type Revision } from '../src/features/writing/contract';
 import { captureDraft, draftIsCurrent, hasText, replaceDraft, writingField, type WritingField } from '../src/features/writing/field';
 import { writingPanel } from '../src/features/writing/panel';
 import type { Appearance } from '../src/platform/appearance';
@@ -23,14 +24,22 @@ export default defineContentScript({
     let intersection: IntersectionObserver | undefined;
     let resize: ResizeObserver | undefined;
     let port: ReturnType<typeof browser.runtime.connect> | undefined;
+    let requestDeadline: ReturnType<typeof setTimeout> | undefined;
     let feedback: ReturnType<typeof setTimeout> | undefined;
     let raf = 0;
     let composing = false;
     let inView = false;
 
+    function record(code: ActivityCode, requestId?: string) {
+      if (ctx.isInvalid) return;
+      try { void browser.runtime.sendMessage({ type: 'writing:outcome', code, ...(requestId ? { requestId } : {}) }).catch(() => {}); } catch { /* Runtime ended. */ }
+    }
+
     function clear() {
       const connection = port;
       port = undefined;
+      clearTimeout(requestDeadline);
+      requestDeadline = undefined;
       try { connection?.disconnect(); } catch { /* The worker already stopped. */ }
       clearTimeout(feedback);
       feedback = undefined;
@@ -38,6 +47,8 @@ export default defineContentScript({
     }
 
     function detach() {
+      cancelAnimationFrame(raf);
+      raf = 0;
       field = undefined;
       composing = inView = false;
       intersection?.disconnect();
@@ -60,7 +71,6 @@ export default defineContentScript({
       const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 8;
       const bottom = top + (viewport?.height ?? window.innerHeight) - 8;
       if (!hasText(field) || !inView || rect.bottom <= top || rect.top >= bottom || rect.right <= left || rect.left >= right) {
-        if (port) clear();
         panel.host.hidden = true;
         return;
       }
@@ -97,54 +107,59 @@ export default defineContentScript({
     }
 
     function request() {
-      if (ctx.isInvalid || !available || !field || !panel || composing || port || !inView || writingField(field) !== field) return;
+      if (ctx.isInvalid || composing || port) return;
+      if (!available) { record('setup'); return; }
+      if (!field || !panel || writingField(field) !== field) { record('unsupported'); return; }
       const draft = captureDraft(field);
       if (!draft) {
-        report('error', 'This editor contains formatting or attachments Ditto can’t safely change.');
+        record('unsupported');
         return;
       }
       if (!validDraft(draft.text)) {
-        report('error', errors.input);
+        record('input');
         return;
       }
       const url = location.href;
+      const requestId = createRequestId();
       clear();
       panel.show('busy', 'Checking grammar…');
       try {
         const channel = browser.runtime.connect({ name: WRITING_PORT });
         port = channel;
+        // Recover even if a worker disconnect or a response is lost.
+        requestDeadline = setTimeout(() => {
+          if (port !== channel) return;
+          clear();
+          record('timeout', requestId);
+        }, 20_000);
         channel.onMessage.addListener((reply: Revision) => {
           if (port !== channel) return;
           clear();
-          if (url !== location.href || !draftIsCurrent(draft)) return;
-          if (!reply.ok) {
-            const wait = reply.retryAfter;
-            const delay = wait && (wait < 60 ? `${wait} seconds` : `${Math.ceil(wait / 60)} minutes`);
-            report('error', reply.code === 'limit' && delay ? `Groq limit reached. Try again in about ${delay}.` : errors[reply.code]);
-            return;
-          }
+          if (url !== location.href || !draftIsCurrent(draft)) { record('changed', requestId); return; }
+          if (!reply.ok) return;
           if (reply.text === draft.text) {
-            report('done', 'No changes needed.');
+            record('unchanged', requestId);
             return;
           }
           const active = focused();
           if (active === panel?.host) draft.node.focus({ preventScroll: true });
-          if (focused() !== draft.node) return;
+          if (focused() !== draft.node) { record('no-focus', requestId); return; }
           if (!replaceDraft(draft, reply.text)) {
-            report('error', 'This field rejected the correction.');
+            record('rejected', requestId);
             return;
           }
+          record('corrected', requestId);
           report('done', 'Grammar corrected.');
         });
         channel.onDisconnect.addListener(() => {
           if (port !== channel) return;
-          port = undefined;
-          if (!ctx.isInvalid) report('error', errors.network);
+          clear();
+          if (!ctx.isInvalid) record('network', requestId);
         });
-        channel.postMessage({ text: draft.text });
+        channel.postMessage({ text: draft.text, requestId });
       } catch {
         clear();
-        if (!ctx.isInvalid) report('error', errors.network);
+        if (!ctx.isInvalid) record('network');
       }
     }
 
@@ -197,7 +212,7 @@ export default defineContentScript({
     ctx.addEventListener(document, 'focusin', event => sync(event.composedPath()[0] ?? null), true);
     ctx.addEventListener(document, 'focusout', schedule, true);
     ctx.addEventListener(document, 'input', event => {
-      if (!field || event.composedPath()[0] !== field) return;
+      if (!field || writingField(event.composedPath()[0] ?? null) !== field) return;
       if (port || feedback !== undefined) clear();
       if (showIcon && panel?.host.hidden === hasText(field)) schedule();
     }, true);
@@ -208,18 +223,29 @@ export default defineContentScript({
     }, true);
     ctx.addEventListener(document, 'compositionend', () => { composing = false; }, true);
     ctx.addEventListener(document, 'keydown', event => {
-      if (!(event instanceof KeyboardEvent) || !event.isTrusted || event.isComposing || !field) return;
+      if (!(event instanceof KeyboardEvent) || !event.isTrusted || event.isComposing || event.repeat) return;
       const shortcut = event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyG';
-      if (shortcut && event.composedPath()[0] === field && available && inView && hasText(field)) {
+      if (shortcut) {
+        sync(focused());
         event.preventDefault();
         event.stopPropagation();
-        request();
+        if (available) request();
+        else {
+          const target = focused();
+          void refresh().then(() => {
+            if (!ctx.isInvalid && focused() === target) request();
+          });
+        }
       } else if (event.key === 'Escape' && port) {
         event.preventDefault();
         event.stopPropagation();
         clear();
       }
     }, true);
+    ctx.addEventListener(window, 'focus', () => { if (!port) void refresh(); });
+    ctx.addEventListener(document, 'visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !port) void refresh();
+    });
     ctx.addEventListener(window, 'resize', schedule);
     ctx.addEventListener(window, 'scroll', schedule, true);
     if (visualViewport) {
@@ -231,8 +257,9 @@ export default defineContentScript({
     ctx.addEventListener(window, 'pagehide', () => { refreshId++; detach(); });
     ctx.addEventListener(window, 'pageshow', () => { void refresh(); });
     const listener: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender) => {
-      if (sender.id === browser.runtime.id && sender.url?.startsWith(browser.runtime.getURL('')) &&
-          message?.type === 'writing:refresh') void refresh(message.reset === true);
+      if (sender.id !== browser.runtime.id || !sender.url?.startsWith(browser.runtime.getURL(''))) return;
+      if (message?.type === 'writing:alive') return Promise.resolve(!ctx.isInvalid);
+      if (message?.type === 'writing:refresh') void refresh(message.reset === true);
     };
     browser.runtime.onMessage.addListener(listener);
     ctx.onInvalidated(() => {
