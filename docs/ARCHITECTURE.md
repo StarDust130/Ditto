@@ -35,7 +35,7 @@ flowchart TD
 
 - **Content script:** Detect controls, identify form groups, mount isolated UI, fill and undo, and track DOM changes. Check emptiness locally and retain undo data only for Ditto's last batch.
 - **Background:** Validate messages, check origin and permission, manage storage and match metadata. Keep short-lived fill offers in the worker. A worker restart expires existing offers, and reopening the card requests a fresh one.
-- **Settings:** Profile editing, aliases, import/export and a global autofill pause. Groq settings belong to the writing phase.
+- **Settings:** Profile editing, aliases, import/export and a global autofill pause. Writing settings support opt-in, model selection and a masked credential.
 - **Toolbar:** Fill or undo on the active page, choose among matching forms, and open settings. Preferences can pause detection globally.
 - **Matching engine:** No DOM or network dependencies. Unit-test in isolation.
 
@@ -51,7 +51,7 @@ src/
   domain/profile/       # schema, normalization, migration
   domain/matching/      # rules and ranking
   features/autofill/   # detection, adapters, fill, undo
-  features/writing/    # request, prompts, preview state
+  features/writing/    # request, prompts, editor integration
   platform/            # storage, messages, permissions
   components/          # UI primitives
   styles/
@@ -90,7 +90,7 @@ Keep Groq credentials in a separate local storage key, excluded from exports and
 
 - `MATCH_FIELDS`: send transient field IDs, group IDs and metadata; return IDs, confidence and labels only.
 - `FILL_REQUEST`: revalidate candidates and sender; return relevant values only for requested fields.
-- `REVISE_TEXT`: send action, explicit text, request ID; return revised text or typed error.
+- `REVISE_TEXT`: open a dedicated port and send only explicit text; return revised text or a typed error. Disconnecting cancels the request.
 - `PROFILE_CHANGED`: invalidate stale candidates; rescan relevant pages.
 - `GET_SITE_STATUS`: return enablement and access state.
 
@@ -98,6 +98,6 @@ Use discriminated message schemas and request IDs. Ignore stale responses; no ar
 
 ## Platform choices
 
-The manifest declares HTTP(S) host access and a top-frame content script so detection can start automatically when the browser allows it. The worker checks the global pause setting, host access and current document before returning matches or fill values. A fill offer is scoped to a document, URL, selected group and profile revision. Groq host access will be separate when writing assistance is implemented.
+The manifest declares HTTP(S) host access and a top-frame content script so detection can start automatically when the browser allows it. The worker checks the global pause setting, host access and current document before returning matches or fill values. A fill offer is scoped to a document, URL, selected group and profile revision. The worker uses the existing HTTPS host access to call the fixed Groq API endpoint.
 
 Refs: [WXT](https://wxt.dev/) · [Chrome permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) · [Groq API](https://console.groq.com/docs/api-reference)
