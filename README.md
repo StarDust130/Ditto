@@ -1,90 +1,93 @@
-<div align="center">
+<p align="center">
+  <img src="public/icon/128.png" width="72" height="72" alt="Ditto logo">
+</p>
 
-# ⚡ Ditto
+<h1 align="center">Ditto</h1>
 
-**Type once. Never type it again.**
+<p align="center">Your details, ready to fill. Your words, a little clearer.</p>
 
-A lightweight, local-first browser extension for effortless autofill and better writing.
+<p align="center">
+  <a href="https://github.com/StarDust130/ditto/releases">Download</a> ·
+  <a href="#install">Install</a> ·
+  <a href="docs/ROADMAP.md">Roadmap</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-![Version](https://img.shields.io/badge/version-v1%20planned-7c3aed)
-![Platform](https://img.shields.io/badge/platform-browser-475569)
-![Privacy](https://img.shields.io/badge/profile%20storage-local-059669)
+A lightweight browser extension that fills repetitive forms and fixes English spelling and grammar. Your profile stays on your device. Grammar checks use your own Groq API key.
 
-[Features](#-features) · [Installation](#-installation) · [Development](#-development) · [Docs](#-documentation)
+**v1.0.0 release candidate** · Desktop Chromium · Maintainer review in progress
 
-</div>
+## Install
 
-> **Status:** Autofill and profile backups are ready for Phase 06 review. Writing assistance is planned.
+Download the `ditto-vX.Y.Z-chromium.zip` asset from [GitHub Releases](https://github.com/StarDust130/ditto/releases) when a release is published.
 
-## ✨ Features
+1. Extract the ZIP into a folder you will keep.
+2. Open your browser's extensions page.
+   - Chrome — `chrome://extensions`
+   - Brave — `brave://extensions`
+   - Edge — `edge://extensions`
+3. Turn on **Developer mode**, click **Load unpacked**, and select the extracted folder containing `manifest.json`.
+4. Pin Ditto, allow website access, and open **My Information** to save your details.
+5. Refresh any webpages that were already open.
 
-- **Smart autofill** — detects forms and fills matching saved answers in one click.
-- **Your information, your rules** — save any field, including GitHub, education and reusable answers.
-- **Better writing (planned)** — fix grammar, improve English or turn Hinglish into natural English using Groq.
-- **Local-first** — no account, backend, cloud sync or tracking. Autofill works offline.
-- **You stay in control** — pause detection, undo fills and submit forms yourself.
+Anyone can install the packaged extension this way. For grammar correction, each person adds their own Groq key in **My Information → Writing**.
 
-## 🪄 How it works
+If there is no release asset yet, [build from source](#development) and load `.output/chrome-mv3/` using the same steps.
 
-1. Add your details once in Ditto settings.
-2. Visit a web page with matching fields. When a matching field scrolls into view, Ditto shows a small card, usually at the top right. Allow website access when installing or reloading the extension.
-3. Click **Fill all** on the card or **Autofill** in the toolbar. If prompted, choose which form to fill. Ditto fills empty fields with confident matches.
-4. Choose **Undo** to clear unchanged values from the last fill. Pause the automatic card in Preferences.
+## Use Ditto
 
-## 📦 Installation
+**Fill a form.** Save your details once, then visit a page with matching fields. Click **Fill all** on the floating card or **Autofill** in the toolbar. Ditto fills matching empty fields. The card closes after five seconds. **Undo last fill** remains available in the toolbar.
 
-Once a release is available, open this repository's **Releases** page and download the Chromium ZIP (not the source-code ZIP).
+**Fix your draft.** Enable Writing with a key from [Groq Console](https://console.groq.com/keys). Type in a text box and click the pencil sparkle, or press **Alt+Shift+G**. Ditto corrects spelling and grammar in place while asking the model to preserve your wording and tone. Select a passage first to check only that part. Checks accept up to 4,000 characters.
 
-1. Extract the ZIP into a permanent folder.
-2. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`.
-3. Enable **Developer mode** and select **Load unpacked**.
-4. Select the folder containing `manifest.json`. Pin Ditto and add your details.
+**Hide the pencil.** Turn **Grammar icon** off in the toolbar. The keyboard shortcut still works.
 
-Autofill works entirely offline. Use **Profile backup** in options to export or restore a JSON backup.
+**Keep a backup.** Export or import your profile from **Profile backup** in options. Backups exclude your API key.
 
-**Updates:** export your profile as a backup, extract the new build over the same folder (remove obsolete build files), then click Reload. Do not remove the extension unnecessarily.
+## Privacy and support
 
-**Mobile:** Firefox Android is a later release target. It requires a Mozilla-signed XPI and additional installation steps. Chrome Android is not a V1 target.
+Autofill works offline. A grammar check sends only the draft or selected text and editing instructions to Groq after you request it. Your saved profile stays in extension-local storage. Local storage and profile backups are unencrypted.
 
-## 🛠 Development
+Native text fields, textareas, and ordinary `contenteditable` drafts are supported. Complex formatting, attached editor widgets, embedded frames, Google Docs, and mobile browsers have limited or unsupported behavior. AI corrections can miss errors or change wording. Review the result before sending.
 
-Stack: WXT · React · TypeScript · Tailwind CSS · Lucide · Zod · Fuse.js · Vitest · Playwright · pnpm.
+Automated checks have run in Chromium and Brave. Manual checks in Edge and final release approval are pending. See [privacy](docs/PRIVACY.md) and the [roadmap](docs/ROADMAP.md) for details.
+
+## Update
+
+Export a profile backup first. Extract the new version over the same extension folder, removing obsolete build files, then click **Reload** on the browser's extensions page. Refresh open webpages. Keeping the same folder preserves the extension's local profile on the tested update path.
+
+To verify a download on a system with `sha256sum`, keep the ZIP and its matching `.sha256` file together and run `sha256sum -c <checksum-file>`.
+
+## Development
+
+Use Node.js 26 and the pnpm version pinned in `package.json`.
 
 ```bash
+git clone https://github.com/StarDust130/ditto.git
+cd ditto
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm build
 ```
 
-Quality checks (build before running the extension E2E suite):
+Load `.output/chrome-mv3/` as an unpacked extension. Use `pnpm dev` for development.
 
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm build
+pnpm exec playwright install chromium
 pnpm test:e2e
-pnpm zip
 ```
 
-## 🔒 Privacy
+For an explicit live Groq check with synthetic drafts, run `node --env-file=.env scripts/check-groq.ts`. It reads `GROQ_API_KEY` or `GROQ_API_KEY_1` at runtime. Set up your local extension key through Writing settings.
 
-Saved information stays in extension-local storage. Clicking an AI action sends only the selected field text to Groq, along with instructions. No profile or page dump is sent. Never use Ditto for passwords, OTPs or payment information. Local browser storage is not an encrypted vault. See [privacy and security](docs/PRIVACY.md).
+## Package for GitHub
 
-## 📚 Documentation
+```bash
+pnpm zip
+python3 scripts/package-release.py
+```
 
-| Document | Purpose |
-|---|---|
-| [PRD](docs/PRD.md) | Product scope and acceptance criteria |
-| [Architecture](docs/ARCHITECTURE.md) | Modules, data and technical decisions |
-| [Autofill](docs/AUTOFILL.md) | Detection, matching, filling and undo |
-| [Writing assistant](docs/WRITING_ASSISTANT.md) | Groq integration and prompts |
-| [UI / UX](docs/UI_UX.md) | Interface and interaction design |
-| [Privacy](docs/PRIVACY.md) | Permissions, data and security |
-| [Implementation](docs/IMPLEMENTATION.md) | Build, test and GitHub release plan |
+The verified ZIP and checksum appear in `.output/release/`. After reviewing the candidate, create a GitHub Release with a tag matching `package.json` (for example, `v1.0.0`), use [the release notes](docs/RELEASE_NOTES.md), and attach both files. Visitors can then download and install Ditto from the **Install** section above.
 
----
-<div align="center">
-
-Less typing. More doing. ⚡
-
-</div>
+The tag workflow also builds these files as Actions artifacts. Release publication is a deliberate maintainer action. See the [release guide](docs/IMPLEMENTATION.md).
