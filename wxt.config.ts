@@ -7,7 +7,7 @@ export default defineConfig({
   manifest: {
     name: 'Ditto',
     description: 'A lightweight, local-first assistant for forms and writing.',
-    permissions: ['storage'],
+    permissions: ['storage', 'scripting'],
     host_permissions: ['http://*/*', 'https://*/*'],
   },
 });
