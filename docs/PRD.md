@@ -13,7 +13,7 @@ Ditto is a browser extension for anyone who fills forms frequently. Save informa
 - **Setup:** Install from GitHub Releases, allow browser site access at installation, and add saved information.
 - **Autofill:** Visit a permitted page → form detected → top-right card appears with match count → click Autofill → review result and Undo if needed.
 - **New information:** Open settings, add a label, value and optional aliases. New entries become available to other forms immediately.
-- **Writing:** Focus an eligible text area → click sparkle → choose Fix grammar, Improve writing or Hinglish → preview → Apply or Cancel.
+- **Writing:** Type in an eligible field → click the pencil sparkle → spelling and grammar are corrected in the field.
 - **Transfer:** Export profile JSON on one device and import on another. Re-enter API key separately.
 
 ## Requirements / acceptance
@@ -26,8 +26,8 @@ Ditto is a browser extension for anyone who fills forms frequently. Save informa
 | P04 | Matching | Handle common label variants and custom aliases; skip uncertain or conflicting fields. |
 | P05 | Fill | Fill empty fields only, never submit; report actual results. |
 | P06 | Undo | Restore only unchanged values from the last batch. |
-| P07 | Writing | Explicit Groq request; preview, apply/cancel, loading and error states. |
-| P08 | Hinglish | Produce natural English without inventing facts; test mixed Roman Hindi/English. |
+| P07 | Writing | Explicit Groq request with in-place correction, loading, cancellation and error feedback. |
+| P08 | Tone preservation | Correct only English spelling, grammar and necessary punctuation. Preserve wording, tone, names and numbers wherever possible. |
 | P09 | Portability | Validated JSON import/export; exclude API key; confirm replacement/merge. |
 | P10 | Detection controls | The card appears automatically on supported pages. The user can pause detection globally or restrict browser site access. |
 | P11 | Distribution | Chromium ZIP from GitHub; documented manual install/update. |
@@ -36,7 +36,7 @@ Ditto is a browser extension for anyone who fills forms frequently. Save informa
 
 **V1:** Text, email, telephone, URL, textarea and safe compatible native controls (e.g. a select with an exact option). One active form group; explicit selection when ambiguous. Desktop Chromium (Chrome/Brave/Edge) after testing. Firefox Android follows as a signed build, not a release blocker.
 
-**Not V1:** Cloud sync, accounts, payments, full answer generation from a profile, automatic application/submission, auto-learning from all typing, resume parsing, file uploads, passwords/OTP/payment fields, CAPTCHA, arbitrary rich-text widgets or guaranteed all-site support.
+**Not V1:** Cloud sync, accounts, payments, full answer generation from a profile, automatic application/submission, auto-learning from all typing, resume parsing, file uploads, passwords/OTP/payment fields, CAPTCHA, canvas editors or complex rich-text widgets or guaranteed all-site support.
 
 ## Success targets (not measured yet)
 
