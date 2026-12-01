@@ -1,66 +1,85 @@
 <p align="center">
-  <img src="public/icon/128.png" width="72" height="72" alt="Ditto logo">
+  <img src="public/icon/128.png" width="80" height="80" alt="Ditto logo">
 </p>
 
 <h1 align="center">Ditto</h1>
 
-<p align="center">Your details, ready to fill. Your words, a little clearer.</p>
+<p align="center"><strong>Fill forms faster. Keep your words yours.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/StarDust130/ditto/releases">Download</a> ·
-  <a href="#install">Install</a> ·
-  <a href="docs/ROADMAP.md">Roadmap</a> ·
-  <a href="docs/README.md">Documentation</a>
+  A lightweight browser extension for saved details, spelling, and grammar.<br>
+  Local profile. No account. One click when you need it.
 </p>
 
-A lightweight browser extension that fills repetitive forms and fixes English spelling and grammar. Your profile stays on your device. Grammar checks use your own Groq API key.
+<p align="center">
+  <a href="#install">📦 Install</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">✨ How it works</a> &nbsp;·&nbsp;
+  <a href="#run-locally">🛠 Run locally</a> &nbsp;·&nbsp;
+  <a href="docs/ROADMAP.md">🗺 Roadmap</a>
+</p>
 
-**v1.0.0 release candidate** · Desktop Chromium · Maintainer review in progress
+> **v1.0.0 release candidate** · Desktop Chrome, Brave, and Edge · Final review pending
 
-## Install
+| 🪄 Autofill | ✍️ Writing | 🔒 Local profile |
+| :--- | :--- | :--- |
+| Save your details once. Fill matching empty fields in one click. | Correct English spelling and grammar with your own Groq key. | Keep your information on your device. Autofill works offline. |
 
-Download the `ditto-vX.Y.Z-chromium.zip` asset from [GitHub Releases](https://github.com/StarDust130/ditto/releases) when a release is published.
+<a id="install"></a>
+## 📦 Install in your browser
 
-1. Extract the ZIP into a folder you will keep.
-2. Open your browser's extensions page.
-   - Chrome — `chrome://extensions`
-   - Brave — `brave://extensions`
-   - Edge — `edge://extensions`
-3. Turn on **Developer mode**, click **Load unpacked**, and select the extracted folder containing `manifest.json`.
-4. Pin Ditto, allow website access, and open **My Information** to save your details.
-5. Refresh any webpages that were already open.
+1. Open [GitHub Releases](https://github.com/StarDust130/ditto/releases) and download the **`ditto-vX.Y.Z-chromium.zip`** file under **Assets**.
+2. Extract it into a folder you will keep.
+3. Open your browser's extensions page from the table below.
+4. Turn on **Developer mode** → **Load unpacked** → select the extracted folder containing `manifest.json`.
+5. Pin Ditto, allow website access, and refresh your open webpages.
 
-Anyone can install the packaged extension this way. For grammar correction, each person adds their own Groq key in **My Information → Writing**.
+| Browser | Extensions page |
+| :--- | :--- |
+| Chrome | `chrome://extensions` |
+| Brave | `brave://extensions` |
+| Edge | `edge://extensions` |
 
-If there is no release asset yet, [build from source](#development) and load `.output/chrome-mv3/` using the same steps.
+**Ready to use.** Open Ditto → **My Information** → add your details.
 
-## Use Ditto
+**Can't find a ZIP under Assets?** A packaged release is still pending. Follow [Run locally](#run-locally) to build your own copy. GitHub's **Source code** archives need to be built before loading.
 
-**Fill a form.** Save your details once, then visit a page with matching fields. Click **Fill all** on the floating card or **Autofill** in the toolbar. Ditto fills matching empty fields. The card closes after five seconds. **Undo last fill** remains available in the toolbar.
+<a id="how-it-works"></a>
+## ✨ How it works
 
-**Fix your draft.** Enable Writing with a key from [Groq Console](https://console.groq.com/keys). Type in a text box and click the pencil sparkle, or press **Alt+Shift+G**. Ditto corrects spelling and grammar in place while asking the model to preserve your wording and tone. Select a passage first to check only that part. Checks accept up to 4,000 characters.
+**1. Save once.** Add your name, email, phone, links, and reusable answers in **My Information**.
 
-**Hide the pencil.** Turn **Grammar icon** off in the toolbar. The keyboard shortcut still works.
+**2. Fill in one click.** When matching fields enter view, a small Ditto card appears. Click **Fill all**, or use **Autofill** in the toolbar. Existing answers stay in place. The card closes after five seconds, and **Undo last fill** stays available in the toolbar.
 
-**Keep a backup.** Export or import your profile from **Profile backup** in options. Backups exclude your API key.
+<a id="fix-grammar"></a>
+**3. Fix your draft.** Open **My Information → Writing**, save your own [Groq API key](https://console.groq.com/keys), and enable grammar checking. Type in a text box, then click the pencil sparkle or press **Alt+Shift+G**. The correction appears in place.
 
-## Privacy and support
+> `nah im gonna chek it tomorow lol` → `nah I'm gonna check it tomorrow lol`
 
-Autofill works offline. A grammar check sends only the draft or selected text and editing instructions to Groq after you request it. Your saved profile stays in extension-local storage. Local storage and profile backups are unencrypted.
+Select a passage to check just that part. Each check accepts up to 4,000 characters. Hide the pencil with the toolbar's **Grammar icon** switch and keep using the shortcut.
 
-Native text fields, textareas, and ordinary `contenteditable` drafts are supported. Complex formatting, attached editor widgets, embedded frames, Google Docs, and mobile browsers have limited or unsupported behavior. AI corrections can miss errors or change wording. Review the result before sending.
+## 🔒 Your data
 
-Automated checks have run in Chromium and Brave. Manual checks in Edge and final release approval are pending. See [privacy](docs/PRIVACY.md) and the [roadmap](docs/ROADMAP.md) for details.
+Your saved profile stays in extension-local storage. A grammar check sends the selected text or current draft and editing instructions to Groq after you request it. Each person uses their own API key.
 
-## Update
+Use **Profile backup** in options to export or restore your details. Backups exclude the key. Local storage and backup files are unencrypted. [Privacy details](docs/PRIVACY.md)
 
-Export a profile backup first. Extract the new version over the same extension folder, removing obsolete build files, then click **Reload** on the browser's extensions page. Refresh open webpages. Keeping the same folder preserves the extension's local profile on the tested update path.
+<details>
+<summary><strong>Browser support and limitations</strong></summary>
 
-To verify a download on a system with `sha256sum`, keep the ZIP and its matching `.sha256` file together and run `sha256sum -c <checksum-file>`.
+Native text fields, textareas, and ordinary `contenteditable` drafts are supported. Complex formatting, editor attachments, embedded frames, Google Docs, and mobile browsers are outside current support.
 
-## Development
+Automated checks have passed in Chromium and Brave. Edge and final manual approval are pending. AI can miss errors or change wording, so review corrections before sending. [Testing status](docs/ROADMAP.md)
 
-Use Node.js 26 and the pnpm version pinned in `package.json`.
+</details>
+
+## 🔄 Update Ditto
+
+Export a profile backup, replace the files in the same extension folder with the new build, then click **Reload** on your browser's extensions page. Refresh open webpages. Remove obsolete build files during the update. The tested update path retains your saved profile.
+
+<a id="run-locally"></a>
+## 🛠 Run locally
+
+Install **Node.js 26** and **pnpm 12.22.0**, then run these commands.
 
 ```bash
 git clone https://github.com/StarDust130/ditto.git
@@ -69,25 +88,63 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-Load `.output/chrome-mv3/` as an unpacked extension. Use `pnpm dev` for development.
+In your browser's extensions page, turn on **Developer mode**, click **Load unpacked**, and select **`.output/chrome-mv3/`** from this project.
+
+For live development, run `pnpm dev` and load `.output/chrome-mv3-dev/`. Set up writing through Ditto's settings.
+
+<details>
+<summary><strong>🧪 Run the checks</strong></summary>
 
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-For an explicit live Groq check with synthetic drafts, run `node --env-file=.env scripts/check-groq.ts`. It reads `GROQ_API_KEY` or `GROQ_API_KEY_1` at runtime. Set up your local extension key through Writing settings.
+To explicitly test Groq with synthetic drafts, add `GROQ_API_KEY` to your local `.env`, then run `node --env-file=.env scripts/check-groq.ts`. The script also accepts `GROQ_API_KEY_1`. The extension build excludes this key.
 
-## Package for GitHub
+</details>
+
+## 🚀 Publish a GitHub release
+
+The repository includes a workflow for checks and tagged release artifacts. To distribute a reviewed build, follow these steps as the repository maintainer.
+
+1. Set the version in `package.json` and update [release notes](docs/RELEASE_NOTES.md). Commit and push the reviewed changes.
+2. Create and push a matching tag, such as `v1.0.0` for version `1.0.0`.
+3. Open **Actions → Checks and release candidate**. Wait for the tagged run to pass, then download its **ditto-v1.0.0-chromium** artifact.
+4. Extract that artifact. It contains the installable ZIP, its SHA-256 checksum, and release notes.
+5. Test the extracted ZIP. Open **Releases → Draft a new release**, choose the same tag, add the notes, and attach the installable ZIP and checksum.
+6. Save a draft while reviewing. Once approved, click **Publish release**. Other people can then follow [Install](#install).
+
+Use the actual version in place of `v1.0.0`. For the current review candidate, mark the release as a **pre-release**. The workflow packages artifacts, and the maintainer publishes the release. [GitHub release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+
+<details>
+<summary><strong>📦 Package locally or verify a download</strong></summary>
 
 ```bash
 pnpm zip
 python3 scripts/package-release.py
 ```
 
-The verified ZIP and checksum appear in `.output/release/`. After reviewing the candidate, create a GitHub Release with a tag matching `package.json` (for example, `v1.0.0`), use [the release notes](docs/RELEASE_NOTES.md), and attach both files. Visitors can then download and install Ditto from the **Install** section above.
+The ZIP and checksum appear in `.output/release/`. The packaging script checks that the build version matches the tag, the manifest is at the ZIP root, and development files and recognizable Groq keys are excluded.
 
-The tag workflow also builds these files as Actions artifacts. Release publication is a deliberate maintainer action. See the [release guide](docs/IMPLEMENTATION.md).
+For v1.0.0, place both downloaded files in the same folder and verify the checksum on a system with `sha256sum`.
+
+```bash
+sha256sum -c ditto-v1.0.0-chromium.zip.sha256
+```
+
+The browser loads the extracted folder containing `manifest.json`. [Full release guide](docs/IMPLEMENTATION.md)
+
+</details>
+
+---
+
+<p align="center">
+  <a href="docs/README.md">📚 Documentation</a> &nbsp;·&nbsp;
+  <a href="docs/ROADMAP.md">🗺 Progress</a> &nbsp;·&nbsp;
+  <a href="https://github.com/StarDust130/ditto/issues">💬 Report an issue</a>
+</p>
