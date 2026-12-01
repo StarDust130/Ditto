@@ -6,7 +6,7 @@ import { writeValue } from '../autofill/fill';
 const editable = '[contenteditable=""], [contenteditable="true" i], [contenteditable="plaintext-only" i]';
 const excluded = /\b(first name|last name|full name|family name|given name|middle name|username|user name|email|e mail|phone|telephone|mobile|address|zip|postal|search|website|url|passport|tax id|date of birth|birth date|token|credential|pin|ssn)\b/;
 const blocked = 'dialog:not([open]), [role="search"], [hidden], [inert], [aria-disabled="true"], [aria-readonly="true"]';
-const richContent = ':not(p, div, br, span), [style], [contenteditable], [data-mention]';
+const richContent = ':not(p, div, br, span), [contenteditable], [data-mention]';
 
 export type WritingField = Control | HTMLElement;
 
