@@ -71,6 +71,7 @@ function runAutofill(onStop: () => void) {
   async function undo() {
     if (busy || href !== location.href || !canUndo()) return { ok: false };
     busy = true;
+    render();
     const current = revision;
     try {
       const settings: AutofillState | undefined = await browser.runtime.sendMessage({
@@ -84,6 +85,9 @@ function runAutofill(onStop: () => void) {
       const changed = attempted.filter(node => eligible(node) && node.value === '').length;
       status = `Undid ${changed} ${changed === 1 ? 'field' : 'fields'}`;
       return { ok: changed > 0 };
+    } catch {
+      if (!browser.runtime?.id) stop();
+      return { ok: false };
     } finally {
       busy = false;
       if (current === revision) render();
@@ -317,7 +321,7 @@ function runAutofill(onStop: () => void) {
     controller.abort();
     observer.disconnect();
     viewportObserver.disconnect();
-    browser.runtime.onMessage.removeListener(onMessage);
+    if (browser.runtime?.id) browser.runtime.onMessage.removeListener(onMessage);
     clearTimeout(timer);
     cancelAnimationFrame(positionFrame);
     card.remove();
