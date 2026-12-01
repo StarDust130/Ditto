@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { fieldInputSchema } from '../src/domain/profile/profile';
 import { PROFILE_KEY, readProfile, updateProfile, type ProfileAction } from '../src/platform/profile';
+import { registerWriting } from '../src/platform/writing-worker';
 import { registerAutofill } from '../src/platform/autofill-worker';
 import { mergeBackup, parseBackup, MAX_BACKUP_BYTES } from '../src/domain/profile/backup';
 
@@ -13,7 +14,9 @@ const messageSchema = z.discriminatedUnion('type', [
 
 export default defineBackground(() => {
   // Restrict local storage to extension pages and the worker where supported.
-  void browser.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => {});
+  const privateStorage = browser.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })
+    .then(() => true, () => false) ?? Promise.resolve(false);
+  registerWriting(privateStorage);
   registerAutofill();
   let queue: Promise<unknown> = Promise.resolve();
   browser.runtime.onMessage.addListener((message, sender) => {
