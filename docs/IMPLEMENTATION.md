@@ -10,7 +10,7 @@ The phase order and acceptance gates in [ROADMAP.md](ROADMAP.md) take precedence
 | 2. Core autofill | Scan + match standard forms; negative tests pass. |
 | 3. Page UI | Card, scoped fill, result, undo, permissions, dismiss. |
 | 4. Compatibility | React-controlled and Google Forms text inputs; dynamic pages; no regressions. |
-| 5. Writing | Groq BYOK, three actions, preview/apply, timeout/errors; English/Hinglish evaluation. |
+| 5. Writing | Groq BYOK, English grammar and spelling, in-place correction, timeout and error handling. |
 | 6. Release | Import/export, privacy controls, docs, CI, manual browser checks, release ZIP. |
 
 Do not build mobile before desktop autofill works. Do not add infrastructure to solve hypothetical scaling problems.
@@ -32,7 +32,7 @@ Configure Tailwind's Vite plugin through WXT's Vite config, Vitest, and Playwrig
 ## Test strategy
 
 - **Unit:** normalization, exact/fuzzy/negative matches, schema validation, imports, message contracts, AI request/response/error handling.
-- **E2E:** Playwright persistent Chromium context with unpacked extension; local HTML/React fixture pages; profile CRUD, detection, fill, undo, permission toggling, stale values, writing preview with mocked API.
+- **E2E:** Playwright persistent Chromium context with unpacked extension; local HTML/React fixture pages; profile CRUD, detection, fill, undo, permission toggling, stale values, in-place writing correction with mocked API.
 - **Manual:** Chrome/Brave/Edge release build, real Google Forms text questions, selected application forms without submission, one real Groq request with non-private sample text, offline behavior, responsive and keyboard UI.
 - **Security:** verify no requests during ordinary typing/autofill; no key/profile in page messages beyond needed fill values; no credential fields filled; export excludes key.
 
@@ -47,7 +47,7 @@ Use the WXT-generated Chromium ZIP from `.output/`. Inspect it: `manifest.json` 
 
 ### CI plan
 
-On pull requests: frozen-lockfile install → typecheck → unit tests → build → extension E2E. On version tags `v*`: run checks, verify manifest version matches tag, package, checksum, publish ZIP and notes through GitHub Actions with scoped `contents: write` on the release job only. Never expose secrets to fork PRs. No production Groq key needed in CI; mock requests. Publish only after manual compatibility checklist passes. Keep previous release assets for rollback.
+Pull requests and pushes to main run the quality checks. Version tags also produce a verified ZIP, checksum and release notes as workflow artifacts. After testing the exact assets, a maintainer creates the GitHub Release and uploads the assets. The workflow has read-only repository permissions and uses no Groq key.
 
 ## Android / Firefox — follow-up release
 
