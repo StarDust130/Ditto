@@ -21,6 +21,9 @@ test('profile backup round trips and rejects invalid inputs without changing sav
     await page.goto(url);
     await page.evaluate(async field => {
       await chrome.runtime.sendMessage({ type: 'profile:save', field });
+      await chrome.runtime.sendMessage({
+        type: 'writing:save', key: 'gsk_synthetic_backup', settings: { enabled: true, model: 'openai/gpt-oss-20b' },
+      });
       await chrome.storage.local.set({ unrelatedSecret: 'must not export', appearance: 'dark' });
     }, field);
     const downloadPromise = page.waitForEvent('download');
