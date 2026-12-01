@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { fieldInputSchema } from '../src/domain/profile/profile';
 import { PROFILE_KEY, readProfile, updateProfile, type ProfileAction } from '../src/platform/profile';
+import { reconnectWritingTabs } from '../src/platform/writing-tabs';
 import { registerWriting } from '../src/platform/writing-worker';
 import { registerAutofill } from '../src/platform/autofill-worker';
 import { mergeBackup, parseBackup, MAX_BACKUP_BYTES } from '../src/domain/profile/backup';
@@ -18,6 +19,7 @@ export default defineBackground(() => {
     .then(() => true, () => false) ?? Promise.resolve(false);
   registerWriting(privateStorage);
   registerAutofill();
+  reconnectWritingTabs();
   let queue: Promise<unknown> = Promise.resolve();
   browser.runtime.onMessage.addListener((message, sender) => {
     if (sender.id !== browser.runtime.id || !sender.url?.startsWith(browser.runtime.getURL(''))) return;
