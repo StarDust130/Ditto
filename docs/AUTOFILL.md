@@ -55,3 +55,15 @@ Snapshot prior values and the exact values written, grouped by batch. Undo only 
 - Hidden/password/OTP/payment controls and existing answers untouched.
 - Duplicate DOM scans do not create duplicate cards; stale IDs safely skipped.
 - Undo restores only unchanged filled values; reported count matches observed values.
+
+## Optional labels and profile alternatives
+
+Requirement hints such as `(optional)`, `[required]` and trailing `optional` are ignored for matching. Purpose qualifiers such as emergency contact remain meaningful.
+
+Portfolio, Personal Website and Website are recognized as the same saved-link category. LinkedIn profile links have their own category. When a field explicitly lists profile-link alternatives separated by `/`, `|` or `or`, Ditto tries the choices from left to right and uses the first compatible saved value. For example, `Portfolio / GitHub / LinkedIn (optional)` prefers a saved portfolio and falls back to GitHub, then LinkedIn. Ambiguous choices and combinations of unrelated data types are skipped.
+
+## Common wording
+
+The local vocabulary covers contact abbreviations (mobile no., cell phone, email ID), profile links, education, city/state/country, postal addresses and short biographies. It strips common request wording such as “Please enter your…” and “What is your…”, while retaining purpose qualifiers. Custom aliases are normalized in the same way, and a recognized saved alias can connect a custom label to a standard category.
+
+These rules use saved values only. They do not infer a country from a city, invent name parts, choose between conflicting saved answers, or treat an emergency contact as the applicant. Combined fields are filled only when their wording describes supported alternatives. New or ambiguous questions still need a saved matching label or alias.
