@@ -24,3 +24,13 @@ body { width: 252px; background: var(--surface); }
 .form-choice label { padding-left: 2px; color: var(--muted); }
 .form-choice select { width: 100%; min-height: 34px; padding: 0 6px; border-radius: 7px; }
 .popup p { padding: 6px 8px 3px; font-size: 12px; }
+.writing-toggle { border-color: var(--border); }
+.switch-track { display: flex; align-items: center; flex-shrink: 0; width: 31px; height: 18px; padding: 2px;
+  background: var(--border); border-radius: 999px; transition: background-color 140ms ease; }
+.switch-track::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 0 1px #0005; transition: transform 140ms ease; }
+.writing-toggle[aria-checked=true] .switch-track { background: var(--text); }
+.writing-toggle[aria-checked=true] .switch-track::before { transform: translateX(13px); }
+@media (prefers-reduced-motion: reduce) {
+  .switch-track, .switch-track::before { transition: none; }
+}
