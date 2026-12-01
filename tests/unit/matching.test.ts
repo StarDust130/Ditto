@@ -87,3 +87,84 @@ describe('smart information engine', () => {
     expect(matchField({ label: '  FULL—NAME!  ' }, fields)).toMatchObject({ status: 'match', value: fullName.value });
   });
 });
+
+describe('optional labels and alternative profile links', () => {
+  const portfolio = saved('Personal Website', 'https://example.com', 'url');
+  const linkedin = saved('LinkedIn', 'https://www.linkedin.com/in/example', 'url');
+  it.each(['Mobile', 'Mobile (optional)', 'PHONE (OPTIONAL)', 'Telephone [required]', 'Mobile number optional'])('matches %s', label => {
+    expect(matchField({ label }, fields)).toMatchObject({ status: 'match', value: phone.value });
+  });
+  it('ignores optional markers for custom aliases and autocomplete', () => {
+    expect(matchField({ label: 'Short introduction (optional)' }, fields)).toMatchObject({ status: 'match', value: bio.value });
+    expect(matchField({ label: 'Email (optional)', autocomplete: 'email', type: 'email' }, fields))
+      .toMatchObject({ status: 'match', value: email.value });
+  });
+  it.each(['Portfolio / GitHub / LinkedIn (optional)', 'Portfolio | GitHub | LinkedIn', 'Portfolio or GitHub or LinkedIn'])('selects links in label order for %s', label => {
+    expect(matchField({ label, type: 'url' }, [...fields, portfolio, linkedin])).toMatchObject({ status: 'match', value: portfolio.value });
+    expect(matchField({ label, type: 'url' }, fields)).toMatchObject({ status: 'match', value: github.value });
+    expect(matchField({ label, type: 'url' }, [linkedin])).toMatchObject({ status: 'match', value: linkedin.value });
+    expect(matchField({ label }, [])).toMatchObject({ status: 'skip' });
+  });
+  it('honors reversed ordering and skips incompatible values', () => {
+    expect(matchField({ label: 'LinkedIn / Portfolio / GitHub' }, [...fields, portfolio, linkedin]))
+      .toMatchObject({ status: 'match', value: linkedin.value });
+    expect(matchField({ label: 'Portfolio / GitHub' }, [...fields, saved('Portfolio', 'not a URL')]))
+      .toMatchObject({ status: 'match', value: github.value });
+  });
+  it('does not guess combined questions, unsafe choices or ambiguous saved portfolios', () => {
+    for (const label of ['Mobile / Email', 'Portfolio and GitHub', 'Portfolio / Password', 'Emergency Mobile (optional)']) {
+      expect(matchField({ label }, fields)).toMatchObject({ status: 'skip' });
+    }
+    expect(matchField({ label: 'Portfolio / GitHub' }, [...fields, portfolio, saved('Website', 'https://other.test')]))
+      .toEqual({ status: 'skip', reason: 'ambiguous' });
+    expect(matchField({ label: 'Portfolio / GitHub', autocomplete: 'email' }, [...fields, portfolio]))
+      .toMatchObject({ status: 'skip' });
+  });
+});
+
+describe('common wording and saved aliases', () => {
+  it.each([
+    ['Please enter your mobile no.', phone],
+    ['What is your email address?', email],
+    ['Provide your Full Name (required)', fullName],
+    ['Your cell phone number (not required)', phone],
+    ['Share your GitHub account (if applicable)', github],
+  ] as const)('understands %s', (label, expected) => {
+    expect(matchField({ label }, fields)).toMatchObject({ status: 'match', value: expected.value });
+  });
+
+  it.each([
+    ['School name', 'College', 'Example University'],
+    ['What is your field of study?', 'Major', 'Computer Science'],
+    ['Please enter your postcode', 'ZIP code', '00123'],
+    ['Your province', 'State', 'Test Province'],
+    ['Town / City', 'City', 'Test City'],
+    ['Year of passing', 'Graduation Year', '2026'],
+    ['Short biography', 'About me', 'A synthetic introduction.'],
+    ['What is your highest qualification?', 'Degree', 'BSc'],
+  ])('matches %s to saved %s', (label, savedLabel, value) => {
+    expect(matchField({ label }, [saved(savedLabel, value)])).toMatchObject({ status: 'match', value });
+  });
+
+  it('uses canonical saved aliases without borrowing a conflicting identity', () => {
+    const contact = saved('Primary contact', 'test@example.com', 'email', ['Email address']);
+    expect(matchField({ label: 'Please provide your email ID', type: 'email' }, [contact]))
+      .toMatchObject({ status: 'match', value: contact.value });
+    expect(matchField({ label: 'Email' }, [contact, saved('Other contact', 'other@example.com', 'email', ['Email'])]))
+      .toMatchObject({ status: 'match', value: 'other@example.com' });
+    expect(matchField({ label: 'E-mail' }, [contact, saved('Another contact', 'other@example.com', 'email', ['Email'])]))
+      .toEqual({ status: 'skip', reason: 'ambiguous' });
+    expect(matchField({ label: 'Email' }, [saved('Phone', '123', 'tel', ['Email'])])).toMatchObject({ status: 'skip' });
+  });
+
+  it('preserves custom questions, purpose qualifiers and unanswered details', () => {
+    const answer = saved('Motivation', 'A synthetic reusable answer.', 'textarea', ['Why would you like to join']);
+    expect(matchField({ label: 'Please enter your why would you like to join (optional)' }, [answer]))
+      .toMatchObject({ status: 'match', value: answer.value });
+    for (const label of ['Please enter your emergency mobile no.', 'What is your company name?', 'What is your referral email?', 'Previous university', 'WhatsApp number']) {
+      expect(matchField({ label }, fields)).toMatchObject({ status: 'skip' });
+    }
+    expect(matchField({ label: 'Country' }, [saved('City', 'City value')])).toMatchObject({ status: 'skip' });
+    expect(matchField({ label: 'First name' }, [fullName])).toMatchObject({ status: 'review' });
+  });
+});
