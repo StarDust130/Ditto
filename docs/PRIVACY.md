@@ -31,3 +31,9 @@ Writing is off by default. Enabling it in options lets Ditto show a local contro
 Users can edit or delete saved fields and export their profile as versioned JSON. Backups contain the saved fields in plain text and exclude extension settings and credentials kept separately. Import accepts files up to 10 MiB and 500 fields. It shows a count and asks for confirmation before merging or replacing the saved profile. Deleting locally cannot remove values a website already received.
 
 Reference: [Chrome extension privacy guidance](https://developer.chrome.com/docs/extensions/develop/security-privacy/user-privacy).
+
+## Writing activity
+
+Recent writing outcomes are held in extension session storage. The list is limited to 100 events from the last hour and is filtered when read or updated. It records timestamps, random request identifiers, model names, elapsed times, fixed outcome codes and optional wait times, without draft text, URLs, profile values or credentials. Restarting the browser clears session storage.
+
+The scripting permission restores Ditto’s bundled writing script in existing HTTP(S) tabs when it is missing after extension restart or update. The worker checks the tab connection first. Restricted pages and browser-withheld access are skipped. Reconnection sends no draft to Groq.
