@@ -6,6 +6,7 @@ import { AppearanceControl } from '../../src/components/AppearanceControl';
 import { Brand } from '../../src/components/Brand';
 import { AutofillSettings } from '../../src/components/AutofillSettings';
 import { ProfileBackup } from '../../src/components/ProfileBackup';
+import { WritingSettings } from '../../src/components/WritingSettings';
 import './style.css';
 
 function Options() {
@@ -18,6 +19,7 @@ function Options() {
       <div className="preference"><AppearanceControl /></div>
       <AutofillSettings />
     </section>
+    <WritingSettings />
     <ProfileBackup />
   </main>;
 }
