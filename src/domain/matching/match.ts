@@ -1,6 +1,6 @@
 import { normalizeLabel } from '../profile/normalize';
 import type { SavedField } from '../profile/profile';
-import { autocompleteKeys, canonicalKey, githubUsername, isQualified, isSensitive, type CanonicalKey } from './fields';
+import { autocompleteKeys, canonicalKey, normalizeFieldLabel, githubUsername, isQualified, isSensitive, type CanonicalKey } from './fields';
 
 export interface FieldMetadata {
   label?: string;
@@ -19,17 +19,25 @@ export type MatchResult =
   | { status: 'skip'; reason: NoMatchReason };
 
 const supportedTypes = new Set(['text', 'textarea', 'email', 'tel', 'url', 'number', 'date']);
-const semanticTypes: Partial<Record<CanonicalKey, string>> = { email: 'email', phone: 'tel', 'github-url': 'url' };
+const semanticTypes: Partial<Record<CanonicalKey, string>> = { email: 'email', phone: 'tel', 'github-url': 'url', 'portfolio-url': 'url', 'linkedin-url': 'url', 'resume-url': 'url', 'twitter-url': 'url' };
 const skip = (reason: NoMatchReason): MatchResult => ({ status: 'skip', reason });
 
 function compatible(field: SavedField, type: string, key?: CanonicalKey): boolean {
   const semanticType = key && semanticTypes[key];
   const generic = ['text', 'textarea'];
-  if (key && !semanticType && !generic.includes(field.kind)) return false;
+  if (key && !semanticType && !generic.includes(field.kind) && !(key === 'postal-code' && field.kind === 'number')) return false;
   if (semanticType && !generic.includes(field.kind) && field.kind !== semanticType) return false;
   if (semanticType === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value)) return false;
   if (semanticType === 'tel' && !/^\+?[\d ().-]+$/.test(field.value)) return false;
-  if (semanticType === 'url' && !githubUsername(field.value)) return false;
+  if (semanticType === 'url') {
+    const url = URL.parse(field.value);
+    if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) return false;
+    if (key === 'github-url' && !githubUsername(field.value)) return false;
+    if (key === 'twitter-url' && (!['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com'].includes(url.hostname) ||
+        !/^\/[a-z\d_]+\/?$/i.test(url.pathname))) return false;
+    if (key === 'linkedin-url' && (!['linkedin.com', 'www.linkedin.com'].includes(url.hostname) ||
+        !/^\/in\/[^/]+\/?$/.test(url.pathname))) return false;
+  }
   return generic.includes(type) || field.kind === type || semanticType === type;
 }
 
@@ -48,7 +56,27 @@ export function matchField(metadata: FieldMetadata, fields: readonly SavedField[
     isQualified(normalizeLabel(part)))) return skip('conflict');
   if (token === 'url' && !['text', 'textarea', 'url'].includes(type)) return skip('conflict');
 
-  const normalized = normalizeLabel(label);
+  const alternatives = label.replace(/^(?:please\s+)?(?:enter|provide|share|add)\s+(?:(?:your|a|an)\s+)?/i, '').split(/\s*(?:\/|\||;|,|\bor\b)\s*/i);
+  if (alternatives.length > 1 && alternatives.length <= 5) {
+    const keys = alternatives.map(canonicalKey);
+    const linkKeys = new Set(['portfolio-url', 'github-url', 'linkedin-url']);
+    if (keys.every(key => key && linkKeys.has(key))) {
+      if (keyFromAutocomplete || !['text', 'textarea', 'url'].includes(type) ||
+          [name, id, placeholder].some(value => isQualified(normalizeLabel(value)))) return skip('conflict');
+      if ([name, id].some(value => {
+        const hint = canonicalKey(value);
+        return hint && !keys.includes(hint);
+      })) return skip('conflict');
+      for (const alternative of alternatives) {
+        const result = matchField({ label: alternative, type, autocomplete: token === 'url' ? 'url' : undefined }, fields);
+        if (result.status === 'match') return result;
+        if (result.status === 'skip' && !['missing', 'incompatible'].includes(result.reason)) return result;
+      }
+      return skip('missing');
+    }
+  }
+
+  const normalized = normalizeFieldLabel(label);
   const keyFromLabel = canonicalKey(label);
   const key = keyFromAutocomplete ?? keyFromLabel;
   if (key && [name, id].some(value => {
@@ -57,15 +85,19 @@ export function matchField(metadata: FieldMetadata, fields: readonly SavedField[
   })) return skip('conflict');
   if (keyFromAutocomplete && ((normalized && keyFromLabel !== keyFromAutocomplete) ||
       [name, id, placeholder].some(value => isQualified(normalizeLabel(value))))) return skip('conflict');
-  if (token === 'url' && key && key !== 'github-url') return skip('conflict');
+  if (token === 'url' && key && semanticTypes[key] !== 'url') return skip('conflict');
   if (key && !['text', 'textarea'].includes(type) && semanticTypes[key] !== type) return skip('incompatible');
   if (key && [name, id, placeholder].some(value => isQualified(normalizeLabel(value)))) return skip('conflict');
 
   const usable = fields.filter(field => field.value.trim() && ![field.label, ...field.aliases].some(isSensitive));
   const exact = normalized ? usable.filter(field =>
-    normalizeLabel(field.label) === normalized ||
-    (!isQualified(normalized) && field.aliases.some(alias => normalizeLabel(alias) === normalized))) : [];
-  const semantic = key ? usable.filter(field => canonicalKey(field.label) === key) : [];
+    normalizeFieldLabel(field.label) === normalized ||
+    (!isQualified(normalized) && field.aliases.some(alias => normalizeFieldLabel(alias) === normalized))) : [];
+  const semantic = key ? usable.filter(field => {
+    const primary = canonicalKey(field.label);
+    if (primary) return primary === key;
+    return !isQualified(normalizeLabel(field.label)) && field.aliases.some(alias => canonicalKey(alias) === key);
+  }) : [];
   if (exact.length > 1) return skip('ambiguous');
   const [exactField] = exact;
   if (exactField && key && (isQualified(normalizeLabel(exactField.label)) ||
