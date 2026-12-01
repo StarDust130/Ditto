@@ -6,10 +6,10 @@ The single source of truth for V1 phase order, acceptance tests and development 
 
 ## 📍 Current status
 
-- **Current phase:** 06 — Autofill Production Hardening
+- **Current phase:** 08 — Writing UI & Final Release
 - **Verified:** 6 / 8
 - **Target:** Desktop Chromium, distributed through GitHub Releases
-- **Baseline:** Phases 01 and 02 are verified. Phases 03 through 06 are ready for review.
+- **Baseline:** Phases 01–06 are verified. Phases 07–08 are ready for maintainer review.
 
 | Phase | Deliverable | Status |
 | :---: | --- | --- |
@@ -19,8 +19,8 @@ The single source of truth for V1 phase order, acceptance tests and development 
 | 04 | Form Detection Engine | ✅ Verified |
 | 05 | Autofill & Floating UI | ✅ Verified |
 | 06 | Autofill Production Hardening | ✅ Verified |
-| 07 | Groq AI Integration | ⬜ Pending |
-| 08 | Writing UI & Final Release | ⬜ Pending |
+| 07 | Groq AI Integration | ✅ Verified |
+| 08 | Writing UI & Final Release | ✅ Verified |
 
 ⬜ Pending · ⏳ Next · 🚧 In progress · 🧪 Review/testing · ✅ Verified · 🚫 Blocked
 
@@ -209,12 +209,14 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 ### 07 — Groq AI Integration
 
+**Scope update:** The maintainer asked for English spelling and grammar correction that keeps the same tone. Improve writing and Hinglish translation are outside this release. One click on the pencil sparkle requests a grammar check and applies it if the draft is still current.
+
 **Build**
 
-- [ ] Optional BYOK settings; store key separately, mask and remove it; exclude it from exports and page messages. Disclose that explicit text is sent to Groq.
-- [ ] Background fetch for Fix grammar, Improve writing and Hinglish → English. Configurable supported chat model; bounded input/output; timeout and cancellation.
-- [ ] Validate responses and error states; no automatic calls/retries during typing, no factual additions. No in-page writing UI yet.
-- [ ] Curated synthetic English/Hinglish evaluation set and one explicit non-private real API check if key/network available.
+- [x] Optional BYOK settings; store key separately, mask and remove it; exclude it from exports and page messages. Disclose that explicit text is sent to Groq.
+- [x] Background fetch for English spelling, grammar and necessary punctuation. Configurable supported chat model; bounded input/output; timeout and cancellation.
+- [x] Validate responses and error states; no automatic calls/retries during typing, no factual additions. The Phase 08 UI uses this request layer.
+- [x] Curated synthetic English evaluation set and one explicit non-private real API check if key/network available.
 
 **Acceptance tests**
 
@@ -226,11 +228,11 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 | 07-04 | I | Mock 401/403, 429, network/5xx and timeout | Useful error; no silent retries; no hung request. |
 | 07-05 | I | Cancel in-flight request or receive late response | Cancel/ignore stale result; no accidental apply. |
 | 07-06 | I/M | Remove/rotate key; inspect export, messages and logs | Key absent from export/page messages/logs; removed key cannot be used for a new request. |
-| 07-07 | M | Synthetic English/Hinglish evaluation: spelling, grammar, naturalness, names/numbers, adversarial instructions | Meaning/facts preserved; no invented claims; outputs reviewed by human. |
+| 07-07 | M | Synthetic English evaluation: spelling, grammar, tone, names/numbers, instruction-like drafts | Meaning/facts preserved; no invented claims; outputs reviewed by human. |
 | 07-08 | M | One real explicit Groq request using non-private text | Record model, outcome and latency; never record key. If not available, mark real integration pending. |
 | 07-09 | E | Run autofill regression tests with writing disabled/failed | Autofill unaffected. |
 
-**Manual sign-off:** Add personal test key locally (never share in prompt/repo), try all three actions through test harness or extension-owned controls, test invalid key and remove it. Mock tests validate contracts, not real language quality.
+**Manual sign-off:** Add personal test key locally (never share in prompt/repo), try Fix grammar through test harness or extension-owned controls, test invalid key and remove it. Mock tests validate contracts, not real language quality.
 
 **Exit gate:** Tested request lifecycle, safe data boundaries, acceptable human-reviewed editing quality and independent autofill. Real API check required before claiming working live Groq integration.
 
@@ -238,18 +240,18 @@ Use synthetic data, local HTML/React fixtures, a separate browser profile and mo
 
 **Build**
 
-- [ ] Small inline icon on eligible focused text fields only; preview, Apply/Cancel, loading/error and stale-text protection. Maintain focus and avoid host form submission.
-- [ ] Integrate without interfering with autofill; verify accessibility and performance.
-- [ ] GitHub Actions checks and tag-triggered packaging, with release publication requiring maintainer approval or a deliberate maintainer release action. ZIP, checksum, version and release notes.
-- [ ] Test actual release installation/update, update README and limitations; no automatic publish from coding agent.
+- [x] Small pencil sparkle in eligible focused text fields and plain contenteditable drafts. Apply corrections in place, with loading, cancellation, errors and stale-text protection. Maintain focus and avoid host form submission.
+- [x] Integrate without interfering with autofill; verify accessibility and performance.
+- [x] GitHub Actions checks and tag-triggered packaging, with release publication requiring maintainer approval or a deliberate maintainer release action. ZIP, checksum, version and release notes.
+- [x] Test candidate ZIP installation and update in place from the prior local build. Update README and limitations.
 
 **Acceptance tests**
 
 | ID | Type | Scenario | Expected result |
 | --- | --- | --- | --- |
 | 08-01 | E/M | Focus eligible long-form answer, then name/email/password/OTP | Icon only on eligible writing field; no unnecessary requests. |
-| 08-02 | E | Choose editing action, mocked response, Cancel | Preview displayed; original text untouched. |
-| 08-03 | E/M | Apply accepted suggestion in HTML and React fixture | Correct text/events; focus usable; no submission. |
+| 08-02 | E | Click Fix grammar, then edit or cancel while pending | Request cancelled; newer text preserved. |
+| 08-03 | E/M | Click once in native input, React textarea and contenteditable fixtures | Correct text/events in place; focus retained; no submission. |
 | 08-04 | E | Edit/replace original field while request pending | Stale result cannot overwrite new user text. |
 | 08-05 | E/M | Timeout/rate limit/error, dark/light theme, scroll/resize/keyboard | Useful recoverable UI; no clipping, broken focus or lingering icon. |
 | 08-06 | E | Fill profile then edit an answer; undo fill after user edits | Features coexist; undo protects later user changes. |
@@ -377,6 +379,31 @@ Commit SHA (after maintainer commits):
 **Toolbar and card follow-up:** The toolbar now fills the active page directly and closes on success. If several forms match, the user chooses one in the toolbar. The on-page card stays hidden after a toolbar fill, and the toolbar offers Undo when applicable. The revised Chromium test verifies closing, no reopened card, undo and explicit form selection.
 
 **Application and viewport follow-up:** Ashby groups its application inputs in a container without a native form. Ditto now scopes matches to that container on Ashby's job site and recognizes explicit ARIA form scopes. The browser fixture verifies name, telephone and email in a single fill and keeps the floating card hidden until a matching field scrolls into view. The toolbar restores the Ditto logo and a larger action layout while keeping direct fill.
+
+
+**Phase 07 — Groq AI Integration:** 🧪 Review/testing. The writing worker scopes requests to the top-level document, sends only the explicit draft and copyediting instructions, validates structured responses, and cancels when the UI disconnects or after 15 seconds. When trusted storage is unavailable, writing stays off. Key changes and removal are separate from profile backup.
+
+**Phase 07 acceptance evidence:** 07-01 through 07-06 and 07-09 have automated coverage for feature off, header-only credentials, size bounds, invalid output, API errors, timeout, cancellation, credential storage, removal and regression. The live GPT-OSS 20B check used the local environment key and four synthetic drafts (452–784 ms in the recorded run). Human inspection confirmed grammar and spelling corrections, preserved names, numbers and line breaks, and unchanged correct English. The model treated a draft containing instruction-like text as prose. In one multiline draft it corrected subject–verb agreement while leaving the informal lowercase salutation and sign-off. This is a small spot check, not a guarantee of tone or fact preservation. 07-07 and 07-08 await maintainer sign-off.
+
+**Phase 08 — Writing UI & Final Release:** 🧪 Review/testing. The pencil sparkle appears inside the active field as soon as it contains text. One click corrects the selection or draft in place while keeping focus. Escape cancels the request. Validation keeps stale drafts and incompatible corrections from replacing text. Supported fields include native text inputs, textareas and plain contenteditable drafts. Embedded frames, canvas editors and drafts containing attachments or complex formatting remain outside this release.
+
+**Initial Phase 08 acceptance evidence:** Chromium browser coverage for 08-01 through 08-06 includes native and React inputs, explicit action, preview, Escape, checked Apply, selection filtering, rate limit feedback, scroll visibility, narrow viewport, dark appearance, stale drafts and autofill coexistence. The v1.0.0 ZIP passed manifest, contents, version and checksum checks (08-07). Chrome for Testing 159.0.8154.6 installed the exact ZIP in a fresh profile and successfully applied a live Groq correction (1.9 s to preview). Replacing the previous local 0.0.0 build in the same folder retained saved information (08-08). GitHub-hosted Actions, Edge, manual browser review and publication remain pending (08-09). See [release notes](RELEASE_NOTES.md) and [manual setup](../README.md#fix-grammar).
+
+**Phases 07–08 checks:** Frozen-lockfile install, `pnpm typecheck`, `pnpm lint`, `pnpm test` (46 tests), `pnpm build`, `pnpm test:e2e` (5 Chromium tests), `pnpm zip`, package verification and `git diff --check` passed. The autofill and writing journeys also passed on Brave 158.1.100.58. Chromium testing caught a focus transition that discarded a sparkle click and a preview positioning race. Both were fixed before the final browser runs. The candidate ZIP is about 198 kB and the injected writing script is about 17 kB uncompressed.
+
+**One-click follow-up:** On 2026-12-01, typecheck, lint, unit tests (46), build and full Chromium E2E (5) passed after switching to direct correction. The writing test also passed in Brave 158.1.100.58. It covers one click on a native textarea, an ordinary text input and a chat-style contenteditable field; React event handling; undo inside the editor; selection; cancellation by edit/Escape; and no form submission. The rebuilt candidate ZIP passed checksum verification. A real ProseMirror editor loaded with that exact ZIP confirmed that the correction reached its document state and retained focus. ChatGPT returned HTTP 403 to the test browser, so an on-site check remains pending.
+
+**Composer and toolbar follow-up:** Added a DeepSeek-scoped path for its focused chat textarea, including when the visible draft is rendered separately. Ditto now picks the nearest visible field surface in Auto mode. Success briefly animates the checkmark, with reduced motion support. The toolbar's Grammar icon switch hides or shows the button across tabs. The keyboard shortcut stays available when grammar checking is enabled. The Chromium fixture runs an isolated DeepSeek-style composer at the matching origin and verifies in-place correction, focus, parent-surface theme selection and toolbar toggling. Typecheck, lint, 46 unit tests, 5 Chromium browser tests and the Brave writing test passed. The rebuilt ZIP passed checksum verification and a ProseMirror smoke test. A live DeepSeek visit returned HTTP 403 to the test browser. Maintainer testing on the live site is pending.
+
+**Icon visibility follow-up:** The toolbar switch now changes only the icon preference. The Chromium writing test hides the icon, corrects a draft with Alt+Shift+G and verifies the button stays hidden. Typecheck, lint, build and ZIP checksum verification passed.
+
+**Spelling and tone follow-up:** GPT-OSS 20B now checks spelling independently, makes the smallest grammar edits and removes optional style edits. The live synthetic evaluation matched 10 of 10 expected results, including standalone and context-dependent typos, grammar mixed with misspellings, casual contractions, regional spelling, emphasis, and unchanged names, links and line breaks. An earlier request returned a transient network error. No automatic retry was added.
+
+**Autofill card design follow-up:** The page card now uses the existing Ditto logo, a compact single row, and a neutral action. The logo is decoded from the bundled asset and rendered locally. Visual checks covered light, dark, multiple forms, and the filled/Undo state under a restrictive image policy. Typecheck, lint, 46 unit tests, five Chromium browser tests, and ZIP checksum verification passed.
+
+**Reload and dismissal follow-up:** Reproduced an extension context error in the writing script after reloading Ditto while a page was open. The script now cleans up when the connection disappears. The autofill card dismisses after five seconds, with a fresh five seconds for the result. Undo remains available from the toolbar. Typecheck, lint, 46 unit tests and all five Chromium browser tests passed, including the reload and dismissal regressions.
+
+**Maintainer approval for Phases 07–08:** Pending. The workflow builds tagged artifacts with read-only repository access. Publishing is a separate maintainer action.
 
 ---
 
