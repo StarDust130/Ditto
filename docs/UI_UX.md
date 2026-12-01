@@ -6,15 +6,7 @@ Quiet, minimal, fast. Ditto is a utility, not a dashboard-heavy SaaS. Use a neut
 
 ## 1. In-page autofill card
 
-```text
-┌───────────────────────────────┐
-│ Autofill                    × │
-│ 5 matching fields             │
-│ [          Fill all         ] │
-└───────────────────────────────┘
-```
-
-Typically top-right, 236px wide with a 12px inset. Show when a matching empty field enters the viewport. If several forms are in view, let the user choose and show the count for that form. Fill eligible matches in the selected form, including fields below the fold. After filling from the card, show the result and Undo near that form. Hide the result when the form leaves view. After a toolbar fill or dismissal, keep the card hidden until navigation.
+The compact card puts the Ditto logo, match count and **Fill all** on one row. It uses a neutral light or dark surface and typically sits at the top right, up to 260px wide with a 12px inset. Show when a matching empty field enters the viewport. If several forms are in view, let the user choose and show the count for that form. Fill eligible matches in the selected form, including fields below the fold. The card closes after five seconds. A fill or undo in progress pauses the timer, and its result gets a fresh five seconds. The toolbar can still undo a fill after the card closes. After a toolbar fill or dismissal, keep the card hidden until navigation.
 
 ## 2. Toolbar popup
 
@@ -26,21 +18,11 @@ Single responsive page with **Saved information**, **Writing**, **Privacy & data
 
 ## 4. Writing assistant
 
-```text
-┌───────────────────────────────┐
-│ Your answer                ✨ │
-│ i want to lern more ai ...    │
-└───────────────────────────────┘
-  ✨ Fix grammar
-     Improve writing
-     Hinglish → English
+Show one small pencil sparkle in the upper right of the active eligible field after the user starts a draft. A click or **Alt+Shift+G** requests grammar and spelling correction and replaces the draft in place. Match the field’s background in Auto mode and use a neutral round button. Show a spinner while checking, a short checkmark animation on success, and a small message on failure. Disable animations when reduced motion is requested. Escape cancels a pending check.
 
-  Suggested revision
-  I want to learn more about AI.
-  [Cancel]             [Apply]
-```
+The **Grammar icon** switch in the toolbar hides or shows the button across open pages. **Alt+Shift+G** works with the button hidden when grammar checking is enabled.
 
-One icon for the focused eligible field; do not inject buttons into the host form itself. Anchor next to the field using viewport geometry; reposition on scroll/resize. Preview original and revised text; show loading/cancel/error states. Restore focus after applying. No automatic edits.
+The UI stays outside the host form in a shadow root. It repositions on scroll and resize, hides when the field leaves view, and follows the site or saved appearance. Applying requires the original field and draft to still match.
 
 ## Accessibility and quality
 
