@@ -331,6 +331,27 @@ test('forms on new sites show the card automatically and support scoped fill, un
     await expect(page.locator('#outside')).toHaveValue('');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(host)).toHaveCount(0);
+
+    async function expectCardToExpire() {
+      const shown = Date.now();
+      await expect(page.locator(host)).toHaveCount(0, { timeout: 6500 });
+      expect(Date.now() - shown).toBeGreaterThanOrEqual(4400);
+    }
+    await page.goto(`${origin}/expiry`);
+    await expect.poll(card.text).toBe('4 matching fields');
+    await expectCardToExpire();
+
+    await page.reload();
+    await expect.poll(card.text).toBe('4 matching fields');
+    await card.click('.action');
+    await expect.poll(card.text).toBe('4 filled');
+    await expectCardToExpire();
+    const afterExpiry = await openPopup();
+    await afterExpiry.getByRole('button', { name: 'Undo last fill' }).click();
+    await expect(afterExpiry.getByRole('status')).toHaveText('Fill undone.');
+    await expect(page.locator('#person')).toHaveValue('');
+    await expect(page.locator(host)).toHaveCount(0);
+    await afterExpiry.close();
   } finally {
     await context.close();
     await new Promise<void>((done, reject) => server.close(error => error ? reject(error) : done()));
