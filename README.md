@@ -18,7 +18,7 @@
   <a href="docs/ROADMAP.md">🗺 Roadmap</a>
 </p>
 
-> **v1.0.0 release candidate** · Desktop Chrome, Brave, and Edge · Final review pending
+> **v1.0.1 release candidate** · Tested in Chromium and Brave; Edge needs manual verification
 
 | 🪄 Autofill | ✍️ Writing | 🔒 Local profile |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@
 2. Extract it into a folder you will keep.
 3. Open your browser's extensions page from the table below.
 4. Turn on **Developer mode** → **Load unpacked** → select the extracted folder containing `manifest.json`.
-5. Pin Ditto, allow website access, and refresh your open webpages.
+5. Pin Ditto and allow website access. Writing reconnects when you return to an already-open tab.
 
 | Browser | Extensions page |
 | :--- | :--- |
@@ -55,6 +55,8 @@
 
 > `nah im gonna chek it tomorow lol` → `nah I'm gonna check it tomorrow lol`
 
+Open **My Information → Writing activity** to see recent outcomes and API requests. Activity keeps up to 100 events from the last hour in the current browser session, without draft text or credentials.
+
 Select a passage to check just that part. Each check accepts up to 4,000 characters. Hide the pencil with the toolbar's **Grammar icon** switch and keep using the shortcut.
 
 ## 🔒 Your data
@@ -74,7 +76,7 @@ Automated checks have passed in Chromium and Brave. Edge and final manual approv
 
 ## 🔄 Update Ditto
 
-Export a profile backup, replace the files in the same extension folder with the new build, then click **Reload** on your browser's extensions page. Refresh open webpages. Remove obsolete build files during the update. The tested update path retains your saved profile.
+Export a profile backup, replace the files in the same extension folder with the new build, then click **Reload** on your browser's extensions page. Writing reconnects to supported open tabs. Refresh a page if its autofill card needs to restart. Remove obsolete build files during the update. The tested update path retains your saved profile.
 
 <a id="run-locally"></a>
 ## 🛠 Run locally
@@ -113,13 +115,13 @@ To explicitly test Groq with synthetic drafts, add `GROQ_API_KEY` to your local 
 The repository includes a workflow for checks and tagged release artifacts. To distribute a reviewed build, follow these steps as the repository maintainer.
 
 1. Set the version in `package.json` and update [release notes](docs/RELEASE_NOTES.md). Commit and push the reviewed changes.
-2. Create and push a matching tag, such as `v1.0.0` for version `1.0.0`.
-3. Open **Actions → Checks and release candidate**. Wait for the tagged run to pass, then download its **ditto-v1.0.0-chromium** artifact.
+2. Create and push a matching tag, such as `v1.0.1` for version `1.0.1`.
+3. Open **Actions → Checks and release candidate**. Wait for the tagged run to pass, then download its **ditto-v1.0.1-chromium** artifact.
 4. Extract that artifact. It contains the installable ZIP, its SHA-256 checksum, and release notes.
 5. Test the extracted ZIP. Open **Releases → Draft a new release**, choose the same tag, add the notes, and attach the installable ZIP and checksum.
 6. Save a draft while reviewing. Once approved, click **Publish release**. Other people can then follow [Install](#install).
 
-Use the actual version in place of `v1.0.0`. For the current review candidate, mark the release as a **pre-release**. The workflow packages artifacts, and the maintainer publishes the release. [GitHub release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+Use the actual version in place of `v1.0.1`. For the current review candidate, mark the release as a **pre-release**. The workflow packages artifacts, and the maintainer publishes the release. [GitHub release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 
 <details>
 <summary><strong>📦 Package locally or verify a download</strong></summary>
@@ -131,10 +133,10 @@ python3 scripts/package-release.py
 
 The ZIP and checksum appear in `.output/release/`. The packaging script checks that the build version matches the tag, the manifest is at the ZIP root, and development files and recognizable Groq keys are excluded.
 
-For v1.0.0, place both downloaded files in the same folder and verify the checksum on a system with `sha256sum`.
+For v1.0.1, place both downloaded files in the same folder and verify the checksum on a system with `sha256sum`.
 
 ```bash
-sha256sum -c ditto-v1.0.0-chromium.zip.sha256
+sha256sum -c ditto-v1.0.1-chromium.zip.sha256
 ```
 
 The browser loads the extracted folder containing `manifest.json`. [Full release guide](docs/IMPLEMENTATION.md)
