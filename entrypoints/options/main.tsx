@@ -7,6 +7,7 @@ import { Brand } from '../../src/components/Brand';
 import { AutofillSettings } from '../../src/components/AutofillSettings';
 import { ProfileBackup } from '../../src/components/ProfileBackup';
 import { WritingSettings } from '../../src/components/WritingSettings';
+import { WritingActivity } from '../../src/components/WritingActivity';
 import './style.css';
 
 function Options() {
@@ -20,6 +21,7 @@ function Options() {
       <AutofillSettings />
     </section>
     <WritingSettings />
+    <WritingActivity />
     <ProfileBackup />
   </main>;
 }
