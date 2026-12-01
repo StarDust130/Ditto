@@ -1,48 +1,68 @@
+import logoData from '../../../public/icon/48.png?inline';
+import { pageTheme } from '../page-theme';
 import type { AutofillState } from '../../platform/autofill';
 
 const css = `
-  :host { all: initial; position: fixed; z-index: 10000; width: min(236px, calc(100vw - 24px)); }
+  :host { all: initial; position: fixed; z-index: 10000; width: min(260px, calc(100vw - 24px)); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  section { --surface: #fff; --text: #242421; --muted: #696962; --line: #e2e2dc;
-    --hover: #f7f7f5; --accent: #6644aa; --tint: #f0ebf8;
-    font: 13px/1.35 system-ui, sans-serif; color: var(--text); background: var(--surface); border: 1px solid var(--line);
-    border-radius: 13px; padding: 11px; box-shadow: 0 3px 8px #1718190d, 0 14px 32px #17181921; color-scheme: light; }
-  :host([data-theme="dark"]) section { --surface: #1e2021; --text: #eeeeea; --muted: #adafaf; --line: #373a3b;
-    --hover: #2b2e30; --accent: #d0bbf8; --tint: #332a44; color-scheme: dark; }
-  header { display: flex; align-items: center; gap: 8px; }
-  .mark { width: 30px; height: 30px; align-self: flex-start; flex-shrink: 0; display: grid; place-items: center;
-    border-radius: 8px; background: var(--tint); color: var(--accent); }
-  [data-filled] .mark { background: #e6f3ec; color: #216b48; }
-  :host([data-theme="dark"]) [data-filled] .mark { background: #253b32; color: #a3d8b9; }
-  .copy { flex: 1; min-width: 0; }
-  strong { font-weight: 650; }
-  p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+  section {
+    --surface: #fff; --text: #252329; --muted: #66616a; --line: #e5e2e6; --hover: #f3f1f4;
+    --brand: #f3eee7; --action: #29262d; --action-hover: #433d48; --action-text: #fff;
+    display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 22px;
+    grid-template-areas: "logo copy action close"; align-items: center; column-gap: 8px;
+    padding: 9px 9px 9px 10px; border: 1px solid var(--line); border-radius: 15px;
+    background: var(--surface); color: var(--text); color-scheme: light;
+    font: 13px/1.25 system-ui, sans-serif; box-shadow: 0 6px 20px #1b162018, 0 1px 3px #1b162015;
+  }
+  :host([data-theme="dark"]) section {
+    --surface: #242326; --text: #f4eff5; --muted: #bcb5bf; --line: #3c383f; --hover: #35313a;
+    --brand: #363137; --action: #eee8ef; --action-hover: #fff; --action-text: #28242c; color-scheme: dark;
+  }
+  section:has(select:not([hidden])) {
+    grid-template-areas: "logo copy copy close" "picker picker action action"; row-gap: 9px;
+  }
+  .mark {
+    grid-area: logo; display: grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 10px; background: var(--brand);
+  }
+  .mark canvas { display: block; width: 24px; height: 24px; }
+  .copy { grid-area: copy; min-width: 0; }
+  strong { display: block; font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+  p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
   button, select { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 0; border-radius: 7px; background: transparent; }
-  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  select { display: block; width: 100%; margin-top: 9px; min-height: 32px; padding: 0 6px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
-  .action { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; margin-top: 9px;
-    min-height: 35px; padding: 4px 11px; background: var(--tint); color: var(--accent); font-weight: 650; }
-  .action:hover { background: color-mix(in srgb, var(--tint), var(--accent) 9%); }
-  button[disabled] { opacity: .6; cursor: wait; }
-  .close { align-self: flex-start; display: grid; place-items: center; width: 26px; height: 28px; padding: 0; color: var(--muted); }
-  .undo { font-size: 12px; font-weight: 600; color: var(--accent); min-height: 28px; padding: 0 5px; }
-  .close:hover, .undo:hover { background: var(--hover); }
+  button {
+    border: 0; cursor: pointer; border-radius: 8px; background: transparent;
+    transition: background-color 140ms ease;
+  }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  select {
+    grid-area: picker; min-width: 0; width: 100%; min-height: 32px; padding: 0 6px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 12px;
+  }
+  .action, .undo { grid-area: action; min-height: 30px; padding: 0 10px; font-size: 12px; font-weight: 650; }
+  .action { background: var(--action); color: var(--action-text); }
+  .action:hover:not(:disabled) { background: var(--action-hover); }
+  .close {
+    grid-area: close; width: 22px; height: 26px; padding: 0; color: var(--muted);
+    font: 17px/1 system-ui, sans-serif;
+  }
+  .close:hover, .undo:hover:not(:disabled) { background: var(--hover); }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 `;
 
-const icon = (path: string) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-const scanMark = icon('M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3m0-4h16');
-const checkMark = icon('m5 12 4 4L19 6');
+const CARD_TIMEOUT_MS = 5_000;
+let logo: Promise<ImageBitmap> | undefined;
 
-function darkBackground(element: Element | null): boolean | undefined {
-  if (!element) return;
-  const color = getComputedStyle(element).backgroundColor;
-  const rgb = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(color);
-  if (!rgb || (rgb[4] !== undefined && Number(rgb[4]) < 0.95)) return;
-  return 0.2126 * Number(rgb[1]) + 0.7152 * Number(rgb[2]) + 0.0722 * Number(rgb[3]) < 128;
+function drawLogo(canvas: HTMLCanvasElement) {
+  // Decode the bundled asset locally so the site's image policy cannot block the logo.
+  if (!logo) {
+    const encoded = logoData.slice(logoData.indexOf(',') + 1);
+    const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+    logo = createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  }
+  void logo.then(bitmap => canvas.getContext('2d')?.drawImage(bitmap, 0, 0)).catch(() => {});
 }
 
 export function createCard(onDismiss: () => void, onFill: () => void, onUndo: () => void) {
@@ -54,15 +74,19 @@ export function createCard(onDismiss: () => void, onFill: () => void, onUndo: ()
   root.adoptedStyleSheets = [style];
   const section = document.createElement('section');
   section.setAttribute('aria-label', 'Ditto autofill');
-  section.innerHTML = `<header><span class="mark">${scanMark}</span>
+  section.innerHTML = `<span class="mark" aria-hidden="true"><canvas width="48" height="48"></canvas></span>
     <div class="copy"><strong>Autofill</strong><p role="status"></p></div>
+    <select aria-label="Form to fill"></select>
+    <button class="action" type="button">Fill all</button>
     <button class="undo" type="button">Undo</button>
-    <button type="button" class="close" aria-label="Dismiss Ditto">${icon('m7 7 10 10M17 7 7 17')}</button>
-    </header><select aria-label="Form to fill"></select>
-    <button class="action" type="button">Fill all ${icon('M5 12h13m-5-5 5 5-5 5')}</button>`;
+    <button type="button" class="close" aria-label="Dismiss Ditto">×</button>`;
   root.append(section);
   const status = section.querySelector('p')!;
-  const mark = section.querySelector('.mark')!;
+  const brand = section.querySelector('canvas')!;
+  let logoDrawn = false;
+  let expiry: ReturnType<typeof setTimeout> | undefined;
+  let displayedResult = '';
+  let pending = false;
   const select = section.querySelector('select')!;
   const fill = section.querySelector<HTMLButtonElement>('.action')!;
   const undo = section.querySelector<HTMLButtonElement>('.undo')!;
@@ -70,6 +94,11 @@ export function createCard(onDismiss: () => void, onFill: () => void, onUndo: ()
   section.addEventListener('keydown', event => { if (event.isTrusted && event.key === 'Escape') onDismiss(); });
   fill.addEventListener('click', event => { if (event.isTrusted) onFill(); });
   undo.addEventListener('click', event => { if (event.isTrusted) onUndo(); });
+
+  function clearExpiry() {
+    clearTimeout(expiry);
+    expiry = undefined;
+  }
 
   function position() {
     if (!host.isConnected) return;
@@ -91,20 +120,28 @@ export function createCard(onDismiss: () => void, onFill: () => void, onUndo: ()
       host.style.left = `${spot[0]}px`;
       host.style.top = `${spot[1]}px`;
     }
+    if (!spot || pending) clearExpiry();
+    else expiry ??= setTimeout(onDismiss, CARD_TIMEOUT_MS);
   }
 
   return {
     host, select, position,
-    remove() { host.remove(); },
+    remove() {
+      clearExpiry();
+      host.remove();
+    },
     theme(appearance: AutofillState['appearance']) {
-      const scheme = getComputedStyle(document.documentElement).colorScheme;
-      const explicit = scheme === 'dark' || scheme === 'light' ? scheme === 'dark' : undefined;
-      const dark = explicit ?? darkBackground(document.body) ?? darkBackground(document.documentElement) ??
-        matchMedia('(prefers-color-scheme: dark)').matches;
-      host.dataset.theme = appearance && appearance !== 'auto' ? appearance : dark ? 'dark' : 'light';
+      host.dataset.theme = pageTheme(appearance);
     },
     render(groups: { id: string; title: string; count: number }[], result: string, busy: boolean, canUndo: boolean) {
       if (!host.isConnected) document.documentElement.append(host);
+      if (displayedResult !== result || pending !== busy) clearExpiry();
+      displayedResult = result;
+      pending = busy;
+      if (!logoDrawn) {
+        logoDrawn = true;
+        drawLogo(brand);
+      }
       const previous = select.value;
       if (JSON.stringify(Array.from(select.options, item => [item.value, item.text])) !==
           JSON.stringify(groups.map(group => [group.id, group.title]))) {
@@ -122,10 +159,7 @@ export function createCard(onDismiss: () => void, onFill: () => void, onUndo: ()
       fill.disabled = busy;
       undo.hidden = !canUndo;
       undo.disabled = busy;
-      if (canUndo !== section.hasAttribute('data-filled')) {
-        section.toggleAttribute('data-filled', canUndo);
-        mark.innerHTML = canUndo ? checkMark : scanMark;
-      }
+
       position();
     },
   };
