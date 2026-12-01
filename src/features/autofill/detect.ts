@@ -36,7 +36,7 @@ export function formScope(node: Control, url: URL): Element {
     googleQuestion(node, url)?.closest('[role="list"]') ?? node;
 }
 
-export function metadata(node: Control, url: URL): FieldMetadata | undefined {
+export function fieldSignals(node: Control, url: URL) {
   const name = clip(node.name);
   const id = clip(node.id);
   const placeholder = clip(node.placeholder);
@@ -45,6 +45,11 @@ export function metadata(node: Control, url: URL): FieldMetadata | undefined {
   const question = googleQuestion(node, url);
   const heading = clip(question?.querySelector('[role="heading"], h1, h2, h3')?.textContent);
   const aria = referencedLabel(node) ?? clip(node.getAttribute('aria-label'));
+  return { name, id, placeholder, autocomplete, labelled, aria, heading };
+}
+
+export function metadata(node: Control, url: URL): FieldMetadata | undefined {
+  const { name, id, placeholder, autocomplete, labelled, aria, heading } = fieldSignals(node, url);
   if ([name, id, placeholder, autocomplete, labelled, aria, heading].some(value => value && isSensitive(value))) return;
   const label = labelled ?? heading ?? aria ?? (meaningful(name) ? name : undefined) ??
     (meaningful(placeholder) && !/^(your answer|short answer|enter text)$/i.test(placeholder!) ? placeholder : undefined) ??
