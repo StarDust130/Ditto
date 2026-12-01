@@ -332,6 +332,27 @@ test('forms on new sites show the card automatically and support scoped fill, un
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(host)).toHaveCount(0);
 
+    await page.goto(origin + '/label-variants');
+    await options.evaluate(async () => {
+      const result = await chrome.runtime.sendMessage({ type: 'profile:save', field: {
+        label: 'Personal Website', value: 'https://portfolio.example.test', kind: 'url', aliases: [],
+      } });
+      if (!result?.ok) throw new Error('Could not save portfolio fixture');
+    });
+    await page.evaluate(() => {
+      document.body.innerHTML = `<form>
+        <label>Please provide your Full Name (required) <input id="variant-name"></label>
+        <label>What is your mobile no. (optional)? <input id="variant-mobile" type="tel"></label>
+        <label>Share your Portfolio, GitHub or LinkedIn (optional) <input id="variant-link" type="url"></label>
+      </form>`;
+      history.pushState({}, '', '/variant-form');
+    });
+    await expect.poll(card.text).toBe('3 matching fields');
+    await card.click('.action');
+    await expect(page.locator('#variant-name')).toHaveValue('Test Person');
+    await expect(page.locator('#variant-mobile')).toHaveValue('+1 555 0101');
+    await expect(page.locator('#variant-link')).toHaveValue('https://portfolio.example.test');
+
     async function expectCardToExpire() {
       const shown = Date.now();
       await expect(page.locator(host)).toHaveCount(0, { timeout: 6500 });
