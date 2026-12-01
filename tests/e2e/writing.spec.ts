@@ -59,7 +59,7 @@ test('one click corrects native and contenteditable fields, with stale draft pro
         state.count++;
         state.rotated = new Headers(options?.headers).get('Authorization') === 'Bearer gsk_synthetic_rotated';
         state.text = JSON.parse(String(options?.body)).messages[1].content;
-        if (state.mode === 'limit') return new Response(null, { status: 429, headers: { 'retry-after': '45' } });
+        if (state.mode === 'limit') return new Response(null, { status: 429, headers: { 'retry-after': '1' } });
         if (state.mode === 'pending') {
           return new Promise((_resolve, reject) => options?.signal?.addEventListener('abort', () => {
             state.aborted++;
@@ -156,6 +156,16 @@ test('one click corrects native and contenteditable fields, with stale draft pro
     await panel.click('.trigger');
     await expect(message).toHaveValue(`Keep this. ${corrected}`);
     expect((await stats()).text).toBe(draft);
+    await expect.poll(() => options.evaluate(async () => {
+      const rows = await chrome.runtime.sendMessage({ type: 'writing:activity' });
+      return rows.some((row: { code: string }) => row.code === 'corrected');
+    })).toBe(true);
+    const activity = await options.evaluate(() => chrome.runtime.sendMessage({ type: 'writing:activity' }));
+    expect(activity).toHaveLength(1);
+    expect(activity[0]).toMatchObject({ code: 'corrected', sent: true, model: 'openai/gpt-oss-20b' });
+    expect(activity[0].durationMs).toBeGreaterThanOrEqual(0);
+    expect(JSON.stringify(activity)).not.toContain(draft);
+    expect(JSON.stringify(activity)).not.toContain('gsk_');
     await expect(message).toBeFocused();
     await expect(page.locator('body')).not.toHaveAttribute('data-submitted', 'yes');
 
@@ -186,7 +196,17 @@ test('one click corrects native and contenteditable fields, with stale draft pro
     await message.fill(draft);
     await expect(page.locator(host)).toBeVisible();
     await page.keyboard.press('Alt+Shift+G');
-    await expect.poll(panel.status).toContain('Try again in about 45 seconds.');
+    await expect.poll(() => options.evaluate(async () => {
+      const rows = await chrome.runtime.sendMessage({ type: 'writing:activity' });
+      return rows.some((row: { code: string }) => row.code === 'limit');
+    })).toBe(true);
+    expect((await stats()).count).toBe(4);
+    await page.keyboard.press('Alt+Shift+G');
+    await expect.poll(() => options.evaluate(async () =>
+      (await chrome.runtime.sendMessage({ type: 'writing:activity' })).filter((row: { code: string }) => row.code === 'limit').length
+    )).toBe(2);
+    expect((await stats()).count).toBe(4);
+    await page.waitForTimeout(1100);
     await expect(message).toHaveValue(draft);
     await page.keyboard.press('Escape');
 
@@ -201,6 +221,14 @@ test('one click corrects native and contenteditable fields, with stale draft pro
     await mode('pending');
     await page.keyboard.press('Alt+Shift+G');
     await expect.poll(async () => (await stats()).count).toBe(5);
+    await page.keyboard.down('Alt');
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('g');
+    await page.keyboard.down('g');
+    await page.keyboard.up('g');
+    await page.keyboard.up('Shift');
+    await page.keyboard.up('Alt');
+    expect((await stats()).count).toBe(5);
     await message.fill('A newer draft.');
     await expect.poll(async () => (await stats()).aborted).toBe(1);
     await expect(message).toHaveValue('A newer draft.');
@@ -286,15 +314,34 @@ test('one click corrects native and contenteditable fields, with stale draft pro
       if (exceptionDetails.url?.endsWith('/content-scripts/writing.js')) runtimeExceptions.push(exceptionDetails.text);
     });
     await cdp.send('Runtime.enable');
-    const workerClosed = worker.waitForEvent('close');
-    await options.evaluate(() => chrome.runtime.reload()).catch(() => {});
-    await workerClosed;
+    const restarted = context.waitForEvent('serviceworker').catch(() => undefined);
+    const extensions = await context.newPage();
+    await extensions.goto('chrome://extensions/');
+    await extensions.evaluate(async id => {
+      const api = (chrome as unknown as { developerPrivate: { reload: (id: string) => Promise<void>; updateProfileConfiguration: (config: { inDeveloperMode: boolean }) => Promise<void> } }).developerPrivate;
+      await api.updateProfileConfiguration({ inDeveloperMode: true });
+      await api.reload(id);
+    }, new URL(worker.url()).hostname);
     await deepSeek.evaluate(() => {
       history.pushState({}, '', '/changed');
       dispatchEvent(new PageTransitionEvent('pageshow'));
     });
     await composer.fill('New draft after reload.');
-    await expect(deepSeekIcon).toHaveCount(0);
+    const reopenedOptions = await context.newPage();
+    await reopenedOptions.goto(new URL('options.html', worker.url()).href);
+    const nextWorker = await restarted;
+    if (!nextWorker) throw new Error('Worker did not restart');
+    await nextWorker.evaluate(() => {
+      globalThis.fetch = async () => Response.json({ choices: [{
+        finish_reason: 'stop', message: { content: '{"text":"A corrected draft after reload."}' },
+      }] });
+    });
+    await deepSeek.bringToFront();
+    await composer.focus();
+    await expect(deepSeekIcon).toBeVisible();
+    await expect(composer).toHaveValue('New draft after reload.');
+    await deepSeek.keyboard.press('Alt+Shift+G');
+    await expect(composer).toHaveValue('A corrected draft after reload.');
     expect(runtimeExceptions).toEqual([]);
   } finally {
     await context.close();
