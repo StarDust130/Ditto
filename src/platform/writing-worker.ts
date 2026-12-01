@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACTIVITY_KEY, activityCode, recentActivity, type ActivityCode } from '../features/writing/activity';
 import { MAX_DRAFT, MODELS, WRITING_PORT, WRITING_SETTINGS_KEY as SETTINGS, type Revision } from '../features/writing/contract';
 import { correctGrammar } from '../features/writing/groq';
 import { readAppearance } from './appearance';
@@ -14,11 +15,33 @@ const saveSchema = z.strictObject({
   removeKey: z.literal(true).optional(),
 });
 const toggleSchema = z.strictObject({ type: z.literal('writing:toggle-icon'), showIcon: z.boolean() });
-const draftSchema = z.strictObject({ text: z.string().max(MAX_DRAFT) });
+const draftSchema = z.strictObject({ text: z.string().max(MAX_DRAFT), requestId: z.uuid() });
 type Sender = Parameters<Parameters<typeof browser.runtime.onMessage.addListener>[0]>[1];
 
 export function registerWriting(privateStorage: Promise<boolean>) {
   const requests = new Map<number, AbortController>();
+  let cooldown = 0;
+  let activityQueue: Promise<unknown> = Promise.resolve();
+  function record(code: ActivityCode, retryAfter?: number, requestId?: string, model?: string) {
+    activityQueue = activityQueue.then(async () => {
+      const stored = await browser.storage.session.get(ACTIVITY_KEY);
+      const rows = recentActivity(stored[ACTIVITY_KEY]);
+      const index = requestId ? rows.findIndex(row => row.requestId === requestId) : -1;
+      const previous = index >= 0 ? rows[index] : undefined;
+      const row = {
+        ...previous, time: previous?.time ?? Date.now(), code,
+        ...(requestId ? { requestId } : {}),
+        sent: previous?.sent || code === 'sent',
+        ...(model ? { model } : {}),
+        ...(previous && code !== 'sent' ? { durationMs: Date.now() - previous.time } : {}),
+        ...(retryAfter ? { retryAfter } : {}),
+      };
+      if (index >= 0) rows[index] = row;
+      else rows.push(row);
+      await browser.storage.session.set({ [ACTIVITY_KEY]: rows.slice(-100) });
+    }).catch(() => {});
+    return activityQueue;
+  }
   let queue: Promise<unknown> = Promise.resolve();
 
   async function read() {
@@ -48,7 +71,20 @@ export function registerWriting(privateStorage: Promise<boolean>) {
         return { available: settings.enabled && Boolean(key), showIcon, appearance: await readAppearance(browser.storage.local) };
       })().catch(() => ({ available: false }));
     }
+    if (message?.type === 'writing:outcome') {
+      const parsed = z.strictObject({ type: z.literal('writing:outcome'), code: activityCode, requestId: z.uuid().optional() }).safeParse(message);
+      if (parsed.success && !trusted) return pageTab(sender).then(tab =>
+        tab === undefined ? undefined : record(parsed.data.code, undefined, parsed.data.requestId)).catch(() => {});
+      return;
+    }
     if (!trusted) return;
+    if (message?.type === 'writing:activity') return (async () => {
+      await activityQueue;
+      const stored = await browser.storage.session.get(ACTIVITY_KEY);
+      const rows = recentActivity(stored[ACTIVITY_KEY]);
+      await browser.storage.session.set({ [ACTIVITY_KEY]: rows });
+      return rows;
+    })().catch(() => []);
     const reply = async () => {
       if (!await privateStorage) return { ok: false };
       const { settings, key, showIcon } = await read();
@@ -95,12 +131,20 @@ export function registerWriting(privateStorage: Promise<boolean>) {
           requests.set(tab, controller);
           const { settings, key } = await read();
           if (!parsed.success) response = { ok: false, code: 'input' };
-          else if (settings.enabled && key) response = await correctGrammar(parsed.data.text, key, settings.model, controller.signal);
+          else if (settings.enabled && key) {
+            if (Date.now() < cooldown) response = { ok: false, code: 'limit', retryAfter: Math.ceil((cooldown - Date.now()) / 1000) };
+            else {
+              await record('sent', undefined, parsed.data.requestId, settings.model);
+              response = await correctGrammar(parsed.data.text, key, settings.model, controller.signal);
+              if (!response.ok && response.code === 'limit') cooldown = Date.now() + (response.retryAfter ?? 60) * 1000;
+            }
+          }
         }
       } catch {
         response = { ok: false, code: 'network' };
       } finally {
         if (tab !== undefined && requests.get(tab) === controller) requests.delete(tab);
+        if (tab !== undefined && !response.ok) await record(response.code, response.code === 'limit' ? response.retryAfter : undefined, parsed.success ? parsed.data.requestId : undefined);
         try { port.postMessage(response); } catch { /* The page already disconnected. */ }
       }
     });
